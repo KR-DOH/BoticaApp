@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { Provider, useDispatch } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 import { createDrawerNavigator } from '@react-navigation/drawer';
@@ -40,12 +41,53 @@ const theme = {
   },
 };
 
+const ROUTE_TITLES = {
+  Landing: 'Boticas San Juan — Farmacia y Salud Integral',
+  Login: 'Iniciar Sesión — Boticas San Juan',
+  Register: 'Registro — Boticas San Juan',
+  PublicCatalog: 'Catálogo Público — Boticas San Juan',
+  About: 'Nosotros — Boticas San Juan',
+  Contact: 'Contacto — Boticas San Juan',
+  Home: 'Panel Principal — Boticas San Juan',
+  Products: 'Catálogo de Medicamentos — Boticas San Juan',
+  Sales: 'Punto de Venta (POS) — Boticas San Juan',
+  Recipes: 'Recetas Médicas — Boticas San Juan',
+  Suppliers: 'Proveedores Farmacéuticos — Boticas San Juan',
+  Reports: 'Reportes y Analítica — Boticas San Juan',
+  Profile: 'Mi Perfil — Boticas San Juan',
+};
+
 export default function App() {
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const fontId = 'atkinson-hyperlegible-font';
+      if (!document.getElementById(fontId)) {
+        const link = document.createElement('link');
+        link.id = fontId;
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
+        document.head.appendChild(link);
+      }
+      document.title = ROUTE_TITLES.Landing;
+    }
+  }, []);
+
   return (
     <Provider store={store}>
       <SessionRestorer />
       <PaperProvider theme={theme}>
-        <NavigationContainer>
+        <NavigationContainer
+          documentTitle={{
+            formatter: (options, route) => {
+              if (route?.name && ROUTE_TITLES[route.name]) {
+                return ROUTE_TITLES[route.name];
+              }
+              return options?.title
+                ? `${options.title} — Boticas San Juan`
+                : 'Boticas San Juan';
+            },
+          }}
+        >
           <Drawer.Navigator
             initialRouteName="Landing"
             drawerContent={(props) => <CustomDrawer {...props} />}

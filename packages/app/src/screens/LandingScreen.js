@@ -123,9 +123,9 @@ export default function LandingScreen({ navigation }) {
 
                 <View style={styles.statItem}>
                   <View style={styles.statIconWrap}>
-                    <Users size={20} color="#007BFF" strokeWidth={2.5} />
+                    <Users size={20} color={COLORS.secondary} strokeWidth={2.5} />
                   </View>
-                  <Text style={[styles.statNumber, { color: '#007BFF' }]}>50,000+</Text>
+                  <Text style={[styles.statNumber, { color: COLORS.secondary }]}>50,000+</Text>
                   <Text style={styles.statLabel}>Pacientes Atendidos</Text>
                 </View>
 
@@ -168,10 +168,10 @@ export default function LandingScreen({ navigation }) {
 
             <Card style={styles.contactCard}>
               <Card.Content style={styles.contactCardContent}>
-                <View style={[styles.contactIconWrapper, { backgroundColor: '#E3F2FD' }]}>
-                  <Phone size={24} color="#007BFF" strokeWidth={2.2} />
+                <View style={[styles.contactIconWrapper, { backgroundColor: COLORS.secondaryLight }]}>
+                  <Phone size={24} color={COLORS.secondary} strokeWidth={2.2} />
                 </View>
-                <Text style={[styles.contactLabel, { color: '#007BFF' }]}>Central Telefónica</Text>
+                <Text style={[styles.contactLabel, { color: COLORS.secondary }]}>Central Telefónica</Text>
                 <Text style={styles.contactValue}>(01) 123-4567</Text>
                 <Text style={styles.contactSub}>Móvil: 987-654-321</Text>
               </Card.Content>
