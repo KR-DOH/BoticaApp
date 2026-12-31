@@ -15,8 +15,11 @@ import { addItem } from '../store/slices/cartSlice';
 import ProductCard from '../components/ProductCard';
 import ProductModal from '../components/ProductModal';
 import EmptyState from '../components/EmptyState';
+import PaginationBar from '../components/PaginationBar';
 import { productsService, suppliersService } from '../services/api';
 import { COLORS } from '../constants';
+
+const PAGE_SIZE = 12;
 
 export default function ProductsScreen({ navigation }) {
   const [products, setProducts] = useState([]);
@@ -24,6 +27,10 @@ export default function ProductsScreen({ navigation }) {
   const [suppliers, setSuppliers] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('Todas');
   const [searchQuery, setSearchQuery] = useState('');
+  const [lowStockOnly, setLowStockOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -40,9 +47,13 @@ export default function ProductsScreen({ navigation }) {
   const loadProducts = useCallback(async () => {
     try {
       setLoading(true);
-      const params = {};
+      const params = {
+        page,
+        limit: PAGE_SIZE,
+      };
       if (searchQuery.trim()) params.search = searchQuery.trim();
       if (selectedCategory !== 'Todas') params.categoria = selectedCategory;
+      if (lowStockOnly) params.lowStock = 'true';
 
       const [prodsRes, catsRes, suppRes] = await Promise.allSettled([
         productsService.getAll(params),
@@ -52,9 +63,11 @@ export default function ProductsScreen({ navigation }) {
 
       if (prodsRes.status === 'fulfilled' && prodsRes.value.success) {
         setProducts(prodsRes.value.products || []);
+        setTotal(prodsRes.value.total || 0);
+        setTotalPages(prodsRes.value.totalPages || 1);
       }
       if (catsRes.status === 'fulfilled' && catsRes.value.categories) {
-        setCategories(catsRes.value.categories);
+        setCategories([...new Set(['Todas', ...catsRes.value.categories])]);
       }
       if (suppRes.status === 'fulfilled' && suppRes.value.suppliers) {
         setSuppliers(suppRes.value.suppliers);
@@ -65,7 +78,7 @@ export default function ProductsScreen({ navigation }) {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [searchQuery, selectedCategory]);
+  }, [searchQuery, selectedCategory, lowStockOnly, page]);
 
   useEffect(() => {
     loadProducts();
@@ -115,7 +128,10 @@ export default function ProductsScreen({ navigation }) {
       <View style={styles.searchSection}>
         <Searchbar
           placeholder="Buscar por nombre, código o fórmula..."
-          onChangeText={setSearchQuery}
+          onChangeText={(val) => {
+            setSearchQuery(val);
+            setPage(1);
+          }}
           value={searchQuery}
           style={styles.searchBar}
           inputStyle={styles.searchInput}
@@ -129,13 +145,28 @@ export default function ProductsScreen({ navigation }) {
           style={styles.categoryList}
           contentContainerStyle={styles.categoryContainer}
         >
+          <TouchableOpacity
+            style={[styles.categoryChip, lowStockOnly && styles.categoryChipActive]}
+            onPress={() => {
+              setLowStockOnly((prev) => !prev);
+              setPage(1);
+            }}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.categoryText, lowStockOnly && styles.categoryTextActive]}>
+              Bajo stock
+            </Text>
+          </TouchableOpacity>
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
             return (
               <TouchableOpacity
                 key={cat}
                 style={[styles.categoryChip, isSelected && styles.categoryChipActive]}
-                onPress={() => setSelectedCategory(cat)}
+                onPress={() => {
+                  setSelectedCategory(cat);
+                  setPage(1);
+                }}
                 activeOpacity={0.7}
               >
                 <Text style={[styles.categoryText, isSelected && styles.categoryTextActive]}>
@@ -150,7 +181,7 @@ export default function ProductsScreen({ navigation }) {
       {/* Action Bar */}
       <View style={styles.actionBar}>
         <Text style={styles.resultCount}>
-          {products.length} {products.length === 1 ? 'medicamento encontrado' : 'medicamentos encontrados'}
+          Mostrando {products.length} de {total} {total === 1 ? 'medicamento' : 'medicamentos'}
         </Text>
         <Button
           mode="contained"
@@ -205,6 +236,15 @@ export default function ProductsScreen({ navigation }) {
               }}
             />
           )
+        }
+        ListFooterComponent={
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            totalItems={total}
+            itemLabel="medicamentos"
+            onPageChange={setPage}
+          />
         }
         contentContainerStyle={styles.listContent}
       />

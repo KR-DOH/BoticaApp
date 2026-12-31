@@ -28,9 +28,27 @@ const pickAllowed = (source, allowedKeys) => {
   return result;
 };
 
+const SORT_OPTIONS = {
+  nombre_asc: [['nombre', 'ASC']],
+  nombre_desc: [['nombre', 'DESC']],
+  precio_asc: [['precio', 'ASC']],
+  precio_desc: [['precio', 'DESC']],
+  stock_asc: [['stock', 'ASC']],
+};
+
 const getAllProducts = async (req, res, next) => {
   try {
-    const { search, categoria, lowStock, limit, offset, activeOnly } = req.query;
+    const {
+      search,
+      categoria,
+      lowStock,
+      requiereReceta,
+      sort,
+      page,
+      limit,
+      offset,
+      activeOnly,
+    } = req.query;
 
     const where = {};
 
@@ -50,26 +68,47 @@ const getAllProducts = async (req, res, next) => {
       where.categoria = categoria;
     }
 
+    if (requiereReceta === 'true') {
+      where.requiere_receta = true;
+    } else if (requiereReceta === 'false') {
+      where.requiere_receta = false;
+    }
+
     if (lowStock === 'true') {
       where[Op.and] = [
         sequelize.where(sequelize.col('stock'), '<=', sequelize.col('stock_minimo')),
       ];
     }
 
+    const order = SORT_OPTIONS[sort] || SORT_OPTIONS.nombre_asc;
     const queryOptions = {
       where,
       include: [{ model: Supplier, as: 'proveedor', attributes: ['id', 'nombre', 'ruc'] }],
-      order: [['nombre', 'ASC']],
+      order,
     };
 
-    if (limit) queryOptions.limit = parseInt(limit, 10);
-    if (offset) queryOptions.offset = parseInt(offset, 10);
+    const parsedLimit = limit ? Math.min(200, Math.max(1, parseInt(limit, 10) || 12)) : null;
+    const parsedPage = page ? Math.max(1, parseInt(page, 10) || 1) : 1;
+
+    if (parsedLimit) {
+      queryOptions.limit = parsedLimit;
+      queryOptions.offset = offset !== undefined
+        ? Math.max(0, parseInt(offset, 10) || 0)
+        : (parsedPage - 1) * parsedLimit;
+    } else if (offset !== undefined) {
+      queryOptions.offset = Math.max(0, parseInt(offset, 10) || 0);
+    }
 
     const { count, rows } = await Product.findAndCountAll(queryOptions);
+    const effectiveLimit = parsedLimit || count || 1;
+    const totalPages = Math.max(1, Math.ceil(count / effectiveLimit));
 
     res.json({
       success: true,
       total: count,
+      page: parsedPage,
+      limit: parsedLimit || count,
+      totalPages,
       products: rows,
     });
   } catch (error) {
