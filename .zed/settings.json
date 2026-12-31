@@ -1,0 +1,21 @@
+// Ajustes solo para BoticaApp (no cambian tus preferencias globales).
+{
+  "tab_size": 2,
+  "format_on_save": "off",
+  "show_completions_on_input": true,
+  "languages": {
+    "JavaScript": { "show_completions_on_input": true, "auto_indent": "syntax_aware" },
+    "JSON": { "auto_indent": "syntax_aware" }
+  },
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/node_modules",
+    "**/.expo",
+    "**/logs",
+    "**/.gradle",
+    "**/packages/app/android/build",
+    "**/packages/app/android/app/build",
+    "**/.playwright-mcp",
+    "**/.idea"
+  ]
+}

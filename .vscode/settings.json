@@ -1,0 +1,147 @@
+{
+  "workbench.colorCustomizations": {
+    "activityBar.activeBackground": "#80e0a5",
+    "activityBar.activeBorder": "#15202b",
+    "activityBar.background": "#80e0a5",
+    "activityBar.foreground": "#15202b",
+    "activityBar.inactiveForeground": "#15202b99",
+    "activityBarBadge.background": "#9265d9",
+    "activityBarBadge.foreground": "#e7e7e7",
+    "activityBarTop.activeBackground": "#80e0a5",
+    "activityBarTop.activeBorder": "#15202b",
+    "activityBarTop.background": "#80e0a5",
+    "activityBarTop.foreground": "#15202b",
+    "activityBarTop.inactiveForeground": "#15202b99",
+    "commandCenter.border": "#15202b99",
+    "commandCenter.foreground": "#15202b",
+    "sash.hoverBorder": "#80e0a5",
+    "statusBar.background": "#57d688",
+    "statusBar.debuggingBackground": "#57d688",
+    "statusBar.debuggingForeground": "#15202b",
+    "statusBar.foreground": "#15202b",
+    "statusBarItem.hoverBackground": "#31c96c",
+    "statusBarItem.remoteBackground": "#9265d9",
+    "statusBarItem.remoteForeground": "#15202b",
+    "titleBar.activeBackground": "#57d688",
+    "titleBar.activeForeground": "#15202b",
+    "titleBar.inactiveBackground": "#57d68899",
+    "titleBar.inactiveForeground": "#15202b99",
+    "statusBar.inactiveBackground": "#57d688"
+  },
+  "peacock.color": "#57d688",
+  "commentTranslate.hover.enabled": true,
+
+  // --- OPTIMIZACIONES DE FILE WATCHER Y BÚSQUEDA ---
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/node_modules/**": true,
+    "**/.gradle/**": true,
+    "**/packages/app/android/.gradle/**": true,
+    "**/packages/app/android/app/build/**": true,
+    "**/packages/app/android/build/**": true,
+    "**/.expo/**": true,
+    "**/.idea/**": true,
+    "**/dist/**": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.gradle": true,
+    "**/packages/app/android/.gradle": true,
+    "**/packages/app/android/app/build": true,
+    "**/packages/app/android/build": true,
+    "**/.expo": true,
+    "**/.idea": true,
+    "**/pnpm-lock.yaml": true,
+    "**/yarn.lock": true,
+    "**/package-lock.json": true
+  },
+
+  // --- TODO-TREE OPTIMIZACIÓN ---
+  "todo-tree.ripgrep": "/usr/bin/rg",
+  "todo-tree.ripgrep.ripgrep": "/usr/bin/rg",
+  "todo-tree.filtering.excludeGlobs": [
+    "**/node_modules/**",
+    "**/packages/app/android/**",
+    "**/build/**",
+    "**/.gradle/**",
+    "**/.expo/**",
+    "**/.idea/**"
+  ],
+
+  // --- EXTENSIONES DE GRADLE Y JAVA ---
+  "java.configuration.detectJdksAtStart": false,
+  "java.jdt.ls.java.home": "/usr/lib/jvm/java-21-openjdk",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-17",
+      "path": "/usr/lib/jvm/java-17-openjdk"
+    },
+    {
+      "name": "JavaSE-21",
+      "path": "/usr/lib/jvm/java-21-openjdk",
+      "default": true
+    }
+  ],
+  "gradle.autoDetect": "off",
+  "gradle.nestedProjects": false,
+  "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": false,
+  "java.autobuild.enabled": false,
+  "java.project.importOnFirstTimeStartup": "off",
+  "java.jdt.ls.androidSupport.enabled": "off",
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype/**",
+    "**/META-INF/maven/**",
+    "**/packages/app/android/**",
+    "**/.gradle/**",
+    "**/build/**"
+  ],
+
+  // --- RENDIMIENTO DE TYPESCRIPT / JAVASCRIPT ---
+  "typescript.tsserver.maxTsServerMemory": 2048,
+
+  // --- CODE SPELL CHECKER ---
+  // Habilita español e inglés para evitar falsos positivos en comentarios
+  "cSpell.language": "en,es",
+
+  // Palabras técnicas del proyecto que el corrector no conoce
+  "cSpell.words": [
+    "armeabi",
+    "autobuild",
+    "hermes",
+    "bcryptjs",
+    "botica",
+    "configureondemand",
+    "dbcode",
+    "dists",
+    "dotenv",
+    "exceljs",
+    "gradlew",
+    "jvmargs",
+    "Metaspace",
+    "mobileprovision",
+    "nodemon",
+    "pdfkit",
+    "pnpm",
+    "Preact",
+    "sequelize",
+    "swagger",
+    "webp"
+  ],
+
+  // Ignorar archivos generados, lock files y carpetas de build
+  "cSpell.ignorePaths": [
+    "**/node_modules/**",
+    "**/.gradle/**",
+    "**/android/build/**",
+    "**/android/app/build/**",
+    "**/.expo/**",
+    "**/pnpm-lock.yaml",
+    "**/yarn.lock",
+    "**/package-lock.json",
+    "**/*.log"
+  ]
+}

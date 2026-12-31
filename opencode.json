@@ -1,0 +1,173 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/playwright-mcp"
+        ]
+      },
+      "firefox-devtools": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/firefox-devtools-mcp"
+        ]
+      },
+      "memory": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-memory"
+        ]
+      },
+      "sequential-thinking": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-sequential-thinking"
+        ]
+      },
+      "postgres": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-postgres",
+          "postgresql://cris:123456@localhost:5433/botica_db"
+        ]
+      },
+      "docker": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/docker-mcp"
+        ]
+      },
+      "filesystem": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-filesystem",
+          "/home/khriz/Proyectos/BoticaApp"
+        ]
+      },
+      "git": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.local/bin/mcp-server-git",
+          "--repository",
+          "/home/khriz/Proyectos/BoticaApp"
+        ],
+        "protocol": "2026-07-28"
+      },
+      "fetch": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "mcp-server-fetch"
+        ],
+        "protocol": "2026-07-28"
+      },
+      "github": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.local/bin/github-mcp-server",
+          "stdio"
+        ]
+      },
+      "semgrep": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.local/bin/semgrep",
+          "mcp"
+        ]
+      },
+      "playwright-firefox": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/playwright-mcp",
+          "--browser=firefox"
+        ],
+        "disabled": true
+      },
+      "desktop-use": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-puppeteer"
+        ],
+        "disabled": true
+      },
+      "canva": {
+        "type": "remote",
+        "url": "https://mcp.canva.com/mcp",
+        "disabled": true
+      },
+      "cloud-run": {
+        "type": "remote",
+        "url": "https://run.googleapis.com/mcp",
+        "disabled": true
+      },
+      "linear": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/mcp-server-linear"
+        ],
+        "disabled": true
+      },
+      "testsprite": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/testsprite-mcp"
+        ],
+        "disabled": true
+      },
+      "pen": {
+        "type": "local",
+        "command": [
+          "/opt/pen-dev/mcp-server",
+          "--app",
+          "desktop"
+        ],
+        "disabled": true
+      },
+      "pencil": {
+        "command": [
+          "/home/khriz/.local/opt/pen-dev/resources/app.asar.unpacked/out/mcp-server-linux-x64",
+          "--app",
+          "desktop",
+          "--agent",
+          "openCodeCLI"
+        ],
+        "type": "local",
+        "disabled": true
+      },
+      "stitch": {
+        "type": "remote",
+        "url": "https://stitch.googleapis.com/mcp",
+        "disabled": true
+      },
+      "rea": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/rea-agents",
+          "mcp"
+        ],
+        "disabled": true
+      },
+      "superpowers": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/superpowers-mcp"
+        ],
+        "disabled": true
+      },
+      "drawio": {
+        "type": "local",
+        "command": [
+          "/home/khriz/.npm-global/bin/drawio-mcp"
+        ],
+        "disabled": true
+      }
+    }
+  }
+}

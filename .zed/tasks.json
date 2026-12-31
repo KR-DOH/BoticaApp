@@ -1,0 +1,10 @@
+[
+  { "label": "Botica: levantar todo", "command": "./scripts/start-all.sh start", "cwd": "$ZED_WORKTREE_ROOT" },
+  { "label": "Botica: estado", "command": "./scripts/start-all.sh status", "cwd": "$ZED_WORKTREE_ROOT" },
+  { "label": "Botica: detener API y web", "command": "./scripts/start-all.sh stop", "cwd": "$ZED_WORKTREE_ROOT" },
+  { "label": "Botica: vista previa al lado de Zed", "command": "./scripts/preview.sh", "cwd": "$ZED_WORKTREE_ROOT", "reveal": "no_focus", "hide": "on_success" },
+  { "label": "Botica: Swagger al lado de Zed", "command": "./scripts/preview.sh http://localhost:3000/api-docs/", "cwd": "$ZED_WORKTREE_ROOT", "reveal": "no_focus", "hide": "on_success" },
+  { "label": "Botica: logs API", "command": "tail -n 80 -f logs/api.log", "cwd": "$ZED_WORKTREE_ROOT", "use_new_terminal": true },
+  { "label": "Botica: logs web", "command": "tail -n 80 -f logs/web.log", "cwd": "$ZED_WORKTREE_ROOT", "use_new_terminal": true },
+  { "label": "Botica: tests (BD temporal)", "command": "./scripts/test-safe.sh", "cwd": "$ZED_WORKTREE_ROOT" }
+]

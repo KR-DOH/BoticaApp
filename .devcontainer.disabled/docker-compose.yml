@@ -1,0 +1,88 @@
+
+services:
+  # ─────────────────────────────────────────────
+  # Contenedor principal de desarrollo
+  # ─────────────────────────────────────────────
+  app:
+    image: node:20-bullseye-slim
+    container_name: boticaapp-dev
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace:cached
+      - botica-pnpm-store:/root/.local/share/pnpm/store
+    command: sleep infinity          # El IDE mantiene el contenedor vivo
+    environment:
+      NODE_ENV: development
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: botica_db
+      DB_USER: cris
+      DB_PASS: "123456"
+      PORT: "3000"
+      JWT_SECRET: dev_jwt_secret_change_in_prod
+    ports:
+      - "3000:3000"   # API REST
+      - "8081:8081"   # Expo Web
+      - "19000:19000" # Expo Metro
+      - "19001:19001"
+      - "19002:19002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - botica-net
+
+  # ─────────────────────────────────────────────
+  # Base de datos PostgreSQL
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: botica-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: botica_db
+      POSTGRES_USER: cris
+      POSTGRES_PASSWORD: "123456"
+    ports:
+      - "5433:5432"
+    volumes:
+      - botica-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cris -d botica_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - botica-net
+
+  # ─────────────────────────────────────────────
+  # pgAdmin 4 – UI Web para PostgreSQL
+  # Acceso: http://localhost:5050
+  # Login: admin@botica.dev / admin123
+  # ─────────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: botica-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@botica.dev
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - botica-pgadmin-data:/var/lib/pgadmin
+    networks:
+      - botica-net
+
+volumes:
+  botica-postgres-data:
+  botica-pgadmin-data:
+  botica-pnpm-store:
+
+networks:
+  botica-net:
+    driver: bridge

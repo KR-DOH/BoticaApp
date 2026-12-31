@@ -1,0 +1,41 @@
+{
+  "name": "botica-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "install:all": "pnpm install --ignore-scripts",
+
+    "start:api": "node packages/api/server.js",
+    "dev:api": "cd packages/api && nodemon server.js",
+
+    "start:app": "cd packages/app && node ../../node_modules/expo/bin/cli start --web",
+    "start:app:tunnel": "cd packages/app && node ../../node_modules/expo/bin/cli start --tunnel",
+
+    "dev": "concurrently --names \"API,APP\" --prefix-colors \"green,cyan\" \"pnpm run dev:api\" \"pnpm run start:app\"",
+
+    "seed": "node packages/api/seed.js",
+
+    "build": "pnpm --recursive run build",
+    "test": "pnpm --recursive run test",
+
+    "docker:up": "docker compose -f docker-compose.yml up -d",
+    "docker:down": "docker compose -f docker-compose.yml down",
+    "docker:logs": "docker compose -f docker-compose.yml logs -f",
+    "docker:db": "docker compose -f docker-compose.yml up -d postgres",
+
+    "db:migrate": "node -e \"const {sequelize,initDatabase}=require('./packages/api/config/database');(async()=>{await initDatabase();await sequelize.sync({alter:true});console.log('DB sincronizada');process.exit(0)})()\"",
+    "db:seed": "node packages/api/seed.js",
+    "db:reset": "pnpm run db:migrate && pnpm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "lerna": "^6.0.0"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}

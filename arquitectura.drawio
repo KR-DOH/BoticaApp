@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" agent="opencode" version="24.7.17">
+  <diagram name="Arquitectura BoticaApp" id="arch">
+    <mxGraphModel dx="2000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="frontend" value="&lt;b&gt;Frontend (Expo Web / React Native)&lt;/b&gt;&lt;br&gt;packages/app&lt;br&gt;Puerto: 8081 o 19006" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e1e2e;strokeColor=#89b4fa;fontColor=#cdd6f4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;Backend API (Express)&lt;/b&gt;&lt;br&gt;packages/api&lt;br&gt;Puerto: 3000 / Swagger docs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e1e2e;strokeColor=#cba6f7;fontColor=#cdd6f4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="440" y="80" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="postgres" value="&lt;b&gt;PostgreSQL 16 (Docker)&lt;/b&gt;&lt;br&gt;Contenedor: botica-postgres&lt;br&gt;Puerto: 5432&lt;br&gt;DB: botica_db (cris)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e1e2e;strokeColor=#94e2d5;fontColor=#cdd6f4;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="820" y="80" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="sequelize" value="Sequelize ORM&lt;br&gt;models: User, Product, Sale, SaleItem, Supplier, Recipe" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#313244;strokeColor=#7f849c;fontColor=#bac2de;" vertex="1" parent="1">
+          <mxGeometry x="440" y="240" width="300" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="routes" value="REST Routes&lt;br&gt;/api/auth · products · sales · recipes · reports · suppliers · users" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#313244;strokeColor=#7f849c;fontColor=#bac2de;" vertex="1" parent="1">
+          <mxGeometry x="440" y="340" width="300" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="jwt" value="Auth: JWT Bearer (jsonwebtoken + bcryptjs)&lt;br&gt;JWT_SECRET configurable en packages/api/.env" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#45475a;strokeColor=#f5c2e7;fontColor=#f2cdcd;" vertex="1" parent="1">
+          <mxGeometry x="800" y="240" width="320" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="reportes" value="Exportadores: Excel (exceljs) · PDF (pdfkit)· Swagger UI en /api-docs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#45475a;strokeColor=#fab387;fontColor=#f9e2af;" vertex="1" parent="1">
+          <mxGeometry x="80" y="240" width="300" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#89b4fa;strokeWidth=2;" edge="1" parent="1" source="frontend" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#94e2d5;strokeWidth=2;" edge="1" parent="1" source="api" target="postgres">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#7f849c;" edge="1" parent="1" source="api" target="sequelize">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#7f849c;" edge="1" parent="1" source="api" target="routes">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#f5c2e7;" edge="1" parent="1" source="api" target="jwt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,327 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+  Alert,
+} from 'react-native';
+import { Searchbar, Button, FAB, Dialog, Portal } from 'react-native-paper';
+import { useDispatch, useSelector } from 'react-redux';
+import { addItem } from '../store/slices/cartSlice';
+import ProductCard from '../components/ProductCard';
+import ProductModal from '../components/ProductModal';
+import EmptyState from '../components/EmptyState';
+import { productsService, suppliersService } from '../services/api';
+import { COLORS } from '../constants';
+
+export default function ProductsScreen({ navigation }) {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState(['Todas']);
+  const [suppliers, setSuppliers] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('Todas');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Modal State
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingProduct, setEditingProduct] = useState(null);
+
+  // Delete Dialog State
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+
+  const dispatch = useDispatch();
+
+  const loadProducts = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = {};
+      if (searchQuery.trim()) params.search = searchQuery.trim();
+      if (selectedCategory !== 'Todas') params.categoria = selectedCategory;
+
+      const [prodsRes, catsRes, suppRes] = await Promise.allSettled([
+        productsService.getAll(params),
+        productsService.getCategories(),
+        suppliersService.getAll(),
+      ]);
+
+      if (prodsRes.status === 'fulfilled' && prodsRes.value.success) {
+        setProducts(prodsRes.value.products || []);
+      }
+      if (catsRes.status === 'fulfilled' && catsRes.value.categories) {
+        setCategories(catsRes.value.categories);
+      }
+      if (suppRes.status === 'fulfilled' && suppRes.value.suppliers) {
+        setSuppliers(suppRes.value.suppliers);
+      }
+    } catch (error) {
+      console.error('Error loading products:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [searchQuery, selectedCategory]);
+
+  useEffect(() => {
+    loadProducts();
+  }, [loadProducts]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadProducts();
+  };
+
+  const handleAddToCart = (product) => {
+    dispatch(addItem(product));
+    Alert.alert(
+      'Producto Añadido',
+      `"${product.nombre}" ha sido añadido a la caja (POS).`,
+      [
+        { text: 'Seguir en catálogo', style: 'cancel' },
+        { text: 'Ir al POS', onPress: () => navigation.navigate('Sales') },
+      ]
+    );
+  };
+
+  const handleSaveProduct = async (productData) => {
+    if (editingProduct) {
+      await productsService.update(editingProduct.id, productData);
+    } else {
+      await productsService.create(productData);
+    }
+    loadProducts();
+  };
+
+  const confirmDeleteProduct = async () => {
+    if (!productToDelete) return;
+    try {
+      await productsService.delete(productToDelete.id);
+      setDeleteDialogVisible(false);
+      setProductToDelete(null);
+      loadProducts();
+    } catch (err) {
+      Alert.alert('Error', err.message || 'No se pudo eliminar el producto');
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      {/* Search Header */}
+      <View style={styles.searchSection}>
+        <Searchbar
+          placeholder="Buscar por nombre, código o fórmula..."
+          onChangeText={setSearchQuery}
+          value={searchQuery}
+          style={styles.searchBar}
+          inputStyle={styles.searchInput}
+          iconColor={COLORS.primary}
+        />
+
+        {/* Categories Carousel */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.categoryList}
+          contentContainerStyle={styles.categoryContainer}
+        >
+          {categories.map((cat) => {
+            const isSelected = selectedCategory === cat;
+            return (
+              <TouchableOpacity
+                key={cat}
+                style={[styles.categoryChip, isSelected && styles.categoryChipActive]}
+                onPress={() => setSelectedCategory(cat)}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.categoryText, isSelected && styles.categoryTextActive]}>
+                  {cat}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {/* Action Bar */}
+      <View style={styles.actionBar}>
+        <Text style={styles.resultCount}>
+          {products.length} {products.length === 1 ? 'medicamento encontrado' : 'medicamentos encontrados'}
+        </Text>
+        <Button
+          mode="contained"
+          icon="plus"
+          onPress={() => {
+            setEditingProduct(null);
+            setModalVisible(true);
+          }}
+          buttonColor={COLORS.primary}
+          style={styles.newProductBtn}
+          labelStyle={styles.btnLabel}
+        >
+          Nuevo Producto
+        </Button>
+      </View>
+
+      {/* Products FlatList */}
+      <FlatList
+        data={products}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <ProductCard
+            product={item}
+            onAddToCart={handleAddToCart}
+            onEdit={(p) => {
+              setEditingProduct(p);
+              setModalVisible(true);
+            }}
+            onDelete={(p) => {
+              setProductToDelete(p);
+              setDeleteDialogVisible(true);
+            }}
+          />
+        )}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.primary]}
+          />
+        }
+        ListEmptyComponent={
+          !loading && (
+            <EmptyState
+              icon="pill-off"
+              title="No se encontraron medicamentos"
+              description="Intente con otro término de búsqueda o seleccione otra categoría."
+              buttonText="Registrar Nuevo Medicamento"
+              onButtonPress={() => {
+                setEditingProduct(null);
+                setModalVisible(true);
+              }}
+            />
+          )
+        }
+        contentContainerStyle={styles.listContent}
+      />
+
+      {/* Product Create / Edit Modal */}
+      <ProductModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onSave={handleSaveProduct}
+        initialData={editingProduct}
+        suppliers={suppliers}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <Portal>
+        <Dialog
+          visible={deleteDialogVisible}
+          onDismiss={() => setDeleteDialogVisible(false)}
+          style={styles.dialog}
+        >
+          <Dialog.Title style={styles.dialogTitle}>¿Eliminar Medicamento?</Dialog.Title>
+          <Dialog.Content>
+            <Text style={styles.dialogText}>
+              ¿Está seguro de desactivar del catálogo el producto "{productToDelete?.nombre}"?
+            </Text>
+          </Dialog.Content>
+          <Dialog.Actions>
+            <Button onPress={() => setDeleteDialogVisible(false)}>Cancelar</Button>
+            <Button textColor={COLORS.error} onPress={confirmDeleteProduct}>
+              Eliminar
+            </Button>
+          </Dialog.Actions>
+        </Dialog>
+      </Portal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FA',
+  },
+  searchSection: {
+    backgroundColor: '#FFFFFF',
+    paddingTop: 14,
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EEF2F6',
+  },
+  searchBar: {
+    backgroundColor: '#F1F5F9',
+    borderRadius: 14,
+    elevation: 0,
+  },
+  searchInput: {
+    fontSize: 14,
+  },
+  categoryList: {
+    marginTop: 12,
+  },
+  categoryContainer: {
+    paddingRight: 16,
+  },
+  categoryChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 20,
+    backgroundColor: '#F1F5F9',
+    marginRight: 8,
+  },
+  categoryChipActive: {
+    backgroundColor: COLORS.primary,
+  },
+  categoryText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  categoryTextActive: {
+    color: '#FFFFFF',
+  },
+  actionBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  resultCount: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  newProductBtn: {
+    borderRadius: 10,
+    elevation: 2,
+  },
+  btnLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  listContent: {
+    paddingBottom: 30,
+  },
+  dialog: {
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+  },
+  dialogTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  dialogText: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+  },
+});

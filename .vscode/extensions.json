@@ -1,0 +1,25 @@
+{
+  "recommendations": [
+    // --- Calidad de código ---
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "gruntfuggly.todo-tree",
+    "usernamehw.errorlens",
+
+    // --- Node / React Native ---
+    "msjsdiag.vscode-react-native",
+    "christian-kohler.npm-intellisense",
+    "mrnasil.pnpm-manager",
+
+    // --- Contenedores (extensión Containers) ---
+    "ms-azuretools.vscode-containers",
+
+    // --- Base de datos ---
+    "dbcode.dbcode",
+
+    // --- Utilidades ---
+    "mikestead.dotenv",
+    "PKief.material-icon-theme",
+    "eamodio.gitlens"
+  ]
+}

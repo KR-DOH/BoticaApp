@@ -1,0 +1,82 @@
+{
+  "name": "BoticaApp Dev Environment",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // --- Calidad de código ---
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "gruntfuggly.todo-tree",
+        "usernamehw.errorlens",
+
+        // --- Node / React Native ---
+        "msjsdiag.vscode-react-native",
+        "christian-kohler.npm-intellisense",
+        "mrnasil.pnpm-manager",
+
+        // --- Contenedores ---
+        "ms-azuretools.vscode-containers",
+
+        // --- Base de datos (DBCode) ---
+        "dbcode.dbcode",
+
+        // --- Utilidades ---
+        "mikestead.dotenv",
+        "PKief.material-icon-theme",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.tabSize": 2,
+        "files.eol": "\n",
+        "eslint.validate": ["javascript", "javascriptreact"],
+        "files.watcherExclude": {
+          "**/.git/objects/**": true,
+          "**/node_modules/**": true,
+          "**/.gradle/**": true,
+          "**/.expo/**": true,
+          "**/android/build/**": true
+        },
+        "search.exclude": {
+          "**/node_modules": true,
+          "**/.gradle": true,
+          "**/android/build": true,
+          "**/.expo": true,
+          "**/pnpm-lock.yaml": true
+        },
+        "java.import.gradle.enabled": false,
+        "java.autobuild.enabled": false,
+        "gradle.autoDetect": "off",
+        "typescript.tsserver.maxTsServerMemory": 2048
+      }
+    }
+  },
+
+  "remoteEnv": {
+    "NODE_ENV": "development",
+    "DB_HOST": "postgres",
+    "DB_PORT": "5432",
+    "DB_NAME": "botica_db",
+    "DB_USER": "cris",
+    "DB_PASS": "123456",
+    "PORT": "3000",
+    "JWT_SECRET": "dev_jwt_secret_boticaapp"
+  },
+
+  "forwardPorts": [3000, 8081, 19000, 19001, 19002, 5050],
+  "portsAttributes": {
+    "3000": { "label": "API REST + Swagger", "onAutoForward": "notify" },
+    "8081": { "label": "Expo Web", "onAutoForward": "openBrowser" },
+    "5050": { "label": "pgAdmin 4", "onAutoForward": "notify" }
+  },
+
+  "postCreateCommand": "bash .devcontainer/scripts/setup.sh",
+  "remoteUser": "node"
+}
