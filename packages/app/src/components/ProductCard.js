@@ -28,7 +28,9 @@ export default function ProductCard({
 
   return (
     <Card style={styles.card}>
-      {product.imagen_url ? <Image source={{ uri: product.imagen_url }} style={styles.productImage} /> : null}
+      {product.imagen_url ? (
+        <Image source={{ uri: product.imagen_url }} style={styles.productImage} resizeMode="contain" />
+      ) : null}
       <Card.Content style={styles.content}>
         <View style={styles.headerRow}>
           <View style={styles.iconWrapper}>
@@ -121,7 +123,9 @@ const styles = StyleSheet.create({
   productImage: {
     width: '100%',
     height: 150,
-    backgroundColor: '#E8F3EE',
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
   },
   headerRow: {
     flexDirection: 'row',

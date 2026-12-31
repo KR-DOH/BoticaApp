@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ScrollView } from 'react-native';
 import { Searchbar, Chip, ActivityIndicator } from 'react-native-paper';
 import { productsService } from '../services/api';
 import { COLORS } from '../constants';
@@ -27,7 +27,8 @@ export default function PublicCatalogScreen({ navigation }) {
         ]);
         if (mounted) {
           setProducts(productsResponse.products || []);
-          setCategories(['Todas', ...(categoriesResponse.categories || [])]);
+          const uniqueCats = [...new Set(['Todas', ...(categoriesResponse.categories || [])])];
+          setCategories(uniqueCats);
         }
       } catch (error) {
         if (mounted) setProducts([]);
@@ -41,7 +42,7 @@ export default function PublicCatalogScreen({ navigation }) {
 
   const renderProduct = ({ item }) => (
     <TouchableOpacity style={styles.card} activeOpacity={0.85} onPress={() => navigation.navigate('Login')}>
-      <Image source={{ uri: item.imagen_url || fallbackImage }} style={styles.image} />
+      <Image source={{ uri: item.imagen_url || fallbackImage }} style={styles.image} resizeMode="contain" />
       <View style={styles.cardBody}>
         <Text style={styles.category}>{item.categoria || 'General'}</Text>
         <Text style={styles.name} numberOfLines={2}>{item.nombre}</Text>
@@ -65,9 +66,9 @@ export default function PublicCatalogScreen({ navigation }) {
         <Text style={styles.subtitle}>Consulta medicamentos y productos disponibles en nuestra red.</Text>
         <Searchbar placeholder="Buscar productos..." value={search} onChangeText={setSearch} style={styles.search} />
       </View>
-      <View style={styles.categoryRow}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
         {categories.map((item) => <Chip key={item} selected={item === category} onPress={() => setCategory(item)} style={styles.chip}>{item}</Chip>)}
-      </View>
+      </ScrollView>
       {loading ? <ActivityIndicator color={COLORS.primary} style={styles.loading} /> : (
         <FlatList
           data={products}
@@ -90,12 +91,12 @@ const styles = StyleSheet.create({
   title: { color: '#FFFFFF', fontSize: 30, fontWeight: '800', marginTop: 6 },
   subtitle: { color: '#D8F4E5', fontSize: 14, lineHeight: 20, marginTop: 6, maxWidth: 560 },
   search: { marginTop: 20, borderRadius: 10, backgroundColor: '#FFFFFF' },
-  categoryRow: { flexDirection: 'row', gap: 8, padding: 16, overflow: 'hidden' },
+  categoryRow: { flexDirection: 'row', gap: 8, padding: 16, alignItems: 'center' },
   chip: { backgroundColor: '#FFFFFF' },
   list: { paddingHorizontal: 16, paddingBottom: 28 },
   columns: { gap: 12 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 10, overflow: 'hidden', flex: 1, marginBottom: 12, borderWidth: 1, borderColor: '#E2ECE7' },
-  image: { width: '100%', height: 150, backgroundColor: '#E8F3EE' },
+  image: { width: '100%', height: 150, backgroundColor: '#FFFFFF' },
   cardBody: { padding: 13 },
   category: { color: COLORS.primary, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
   name: { color: COLORS.text, fontSize: 15, fontWeight: '800', marginTop: 5, minHeight: 38 },

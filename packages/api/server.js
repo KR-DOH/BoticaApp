@@ -16,6 +16,7 @@ const app = express();
 // Middlewares
 app.use(helmet({
   contentSecurityPolicy: false, // For Swagger UI
+  crossOriginResourcePolicy: { policy: 'cross-origin' }, // Allow web app (:19006) to load product images (:3000)
 }));
 const allowedOrigins = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean)

@@ -26,7 +26,7 @@ export default function FeaturedProducts({ onProductPress }) {
     return (
       <TouchableOpacity style={styles.cardWrapper} activeOpacity={0.85} onPress={onProductPress}>
         <Card style={styles.productCard}>
-          <Image source={{ uri: item.imagen_url || fallbackImage }} style={styles.productImage} />
+          <Image source={{ uri: item.imagen_url || fallbackImage }} style={styles.productImage} resizeMode="contain" />
           <Card.Content style={styles.productContent}>
             <View style={styles.topRow}>
               <View style={styles.productIconWrap}>
@@ -138,8 +138,10 @@ const styles = StyleSheet.create({
   },
   productImage: {
     width: '100%',
-    height: 130,
-    backgroundColor: '#E8F3EE',
+    height: 140,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
   productContent: {
     padding: 20,
