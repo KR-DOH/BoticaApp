@@ -69,6 +69,9 @@ const swaggerOptions = {
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+// Serve static product images (real local webp assets)
+app.use('/uploads/productos', express.static(path.join(__dirname, 'public/productos')));
+
 // Health check route
 app.get('/api/health', (req, res) => {
   res.json({

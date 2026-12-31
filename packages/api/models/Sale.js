@@ -12,6 +12,17 @@ const Sale = sequelize.define('Sale', {
     allowNull: true,
     unique: true,
   },
+  tipo_comprobante: {
+    type: DataTypes.STRING(20),
+    allowNull: false,
+    defaultValue: 'Boleta',
+    validate: {
+      isIn: {
+        args: [['Boleta', 'Factura', 'Nota de Venta']],
+        msg: 'Tipo de comprobante no válido',
+      },
+    },
+  },
   usuario_id: {
     type: DataTypes.INTEGER,
     allowNull: true,
@@ -50,6 +61,15 @@ const Sale = sequelize.define('Sale', {
     validate: {
       min: { args: [0], msg: 'El total no puede ser negativo' },
     },
+  },
+  monto_recibido: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  },
+  vuelto: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: false,
+    defaultValue: 0.00,
   },
   metodo_pago: {
     type: DataTypes.STRING(40),

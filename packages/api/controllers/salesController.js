@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { sequelize, Sale, SaleItem, Product, User } = require('../models');
+const { RECEIPT_SERIES } = require('../config/company');
 
 const getAllSales = async (req, res, next) => {
   try {
@@ -87,11 +88,36 @@ const createSale = async (req, res, next) => {
     const {
       cliente_nombre,
       cliente_documento,
+      tipo_comprobante = 'Boleta',
       metodo_pago,
+      monto_recibido,
       items,
       descuento = 0,
       notas,
     } = req.body;
+
+    const validTypes = Object.keys(RECEIPT_SERIES);
+    const receiptType = validTypes.includes(tipo_comprobante) ? tipo_comprobante : 'Boleta';
+
+    // SUNAT validation: Factura requires 11-digit RUC and customer name
+    const cleanDoc = cliente_documento ? String(cliente_documento).trim() : '';
+    const cleanName = cliente_nombre ? String(cliente_nombre).trim() : '';
+    if (receiptType === 'Factura') {
+      if (!/^\d{11}$/.test(cleanDoc)) {
+        await transaction.rollback();
+        return res.status(400).json({
+          success: false,
+          message: 'Para emitir Factura Electrónica se requiere un RUC válido de 11 dígitos.',
+        });
+      }
+      if (!cleanName) {
+        await transaction.rollback();
+        return res.status(400).json({
+          success: false,
+          message: 'Para emitir Factura Electrónica se requiere la razón social del cliente.',
+        });
+      }
+    }
 
     if (!items || !Array.isArray(items) || items.length === 0) {
       await transaction.rollback();
@@ -158,20 +184,46 @@ const createSale = async (req, res, next) => {
     const igvAmount = parseFloat((baseAmount * 0.18).toFixed(2));
     const totalAmount = parseFloat((baseAmount + igvAmount).toFixed(2));
 
-    // Generate sequential receipt number safely from max ID
-    const lastId = (await Sale.max('id', { transaction })) || 0;
-    const receiptNumber = `B001-${String(lastId + 1).padStart(8, '0')}`;
+    // Generate sequential receipt number safely per SUNAT series (B001 / F001 / NV01)
+    const series = RECEIPT_SERIES[receiptType];
+    const lastSaleInSeries = await Sale.findOne({
+      where: {
+        numero_comprobante: { [Op.like]: `${series}-%` },
+      },
+      order: [['id', 'DESC']],
+      transaction,
+    });
+    let nextCorrelative = 1;
+    if (lastSaleInSeries && lastSaleInSeries.numero_comprobante) {
+      const parts = lastSaleInSeries.numero_comprobante.split('-');
+      const parsed = parseInt(parts[1], 10);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        nextCorrelative = parsed + 1;
+      }
+    }
+    const receiptNumber = `${series}-${String(nextCorrelative).padStart(8, '0')}`;
+
+    const rawReceived = monto_recibido !== undefined && monto_recibido !== '' && monto_recibido !== null
+      ? parseFloat(monto_recibido)
+      : totalAmount;
+    const receivedAmount = Number.isFinite(rawReceived) && rawReceived >= totalAmount
+      ? parseFloat(rawReceived.toFixed(2))
+      : totalAmount;
+    const changeAmount = parseFloat((receivedAmount - totalAmount).toFixed(2));
 
     const sale = await Sale.create({
       numero_comprobante: receiptNumber,
+      tipo_comprobante: receiptType,
       usuario_id: req.user ? req.user.id : null,
-      cliente_nombre: cliente_nombre || 'Público General',
-      cliente_documento: cliente_documento || null,
+      cliente_nombre: cleanName || 'Cliente sin identificar',
+      cliente_documento: cleanDoc || null,
       fecha: new Date(),
       subtotal: parseFloat(calculatedSubtotal.toFixed(2)),
       igv: igvAmount,
       descuento: discountAmount,
       total: totalAmount,
+      monto_recibido: receivedAmount,
+      vuelto: changeAmount,
       metodo_pago: metodo_pago || 'Efectivo',
       estado: 'Completada',
       notas,

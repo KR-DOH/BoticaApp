@@ -2,8 +2,10 @@ import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
   items: [], // [{ product, quantity, unitPrice, subtotal }]
-  customerName: 'Público General',
+  customerName: 'Cliente sin identificar',
   customerDocument: '',
+  receiptType: 'Boleta', // 'Boleta' | 'Factura' | 'Nota de Venta'
+  amountReceived: '',
   paymentMethod: 'Efectivo',
   discount: 0,
   subtotal: 0,
@@ -73,14 +75,22 @@ const cartSlice = createSlice({
     setPaymentMethod: (state, action) => {
       state.paymentMethod = action.payload;
     },
+    setReceiptType: (state, action) => {
+      state.receiptType = action.payload;
+    },
+    setAmountReceived: (state, action) => {
+      state.amountReceived = action.payload;
+    },
     setDiscount: (state, action) => {
       state.discount = Math.max(0, parseFloat(action.payload) || 0);
       recalculateTotals(state);
     },
     clearCart: (state) => {
       state.items = [];
-      state.customerName = 'Público General';
+      state.customerName = 'Cliente sin identificar';
       state.customerDocument = '';
+      state.receiptType = 'Boleta';
+      state.amountReceived = '';
       state.paymentMethod = 'Efectivo';
       state.discount = 0;
       state.subtotal = 0;
@@ -96,6 +106,8 @@ export const {
   updateQuantity,
   setCustomer,
   setPaymentMethod,
+  setReceiptType,
+  setAmountReceived,
   setDiscount,
   clearCart,
 } = cartSlice.actions;

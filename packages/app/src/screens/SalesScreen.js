@@ -19,6 +19,8 @@ import {
   updateQuantity,
   setCustomer,
   setPaymentMethod,
+  setReceiptType,
+  setAmountReceived,
   setDiscount,
   clearCart,
 } from '../store/slices/cartSlice';
@@ -29,6 +31,7 @@ import { salesService, productsService } from '../services/api';
 import { COLORS } from '../constants';
 
 const PAYMENT_METHODS = ['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'];
+const RECEIPT_TYPES = ['Boleta', 'Factura', 'Nota de Venta'];
 
 export default function SalesScreen({ navigation }) {
   const [activeTab, setActiveTab] = useState('pos'); // 'pos' or 'history'
@@ -111,12 +114,29 @@ export default function SalesScreen({ navigation }) {
       return;
     }
 
+    if (cart.receiptType === 'Factura') {
+      const cleanRuc = String(cart.customerDocument || '').trim();
+      if (!/^\d{11}$/.test(cleanRuc)) {
+        Alert.alert('RUC requerido', 'Para emitir Factura Electrónica ingrese un RUC válido de 11 dígitos.');
+        return;
+      }
+      if (!String(cart.customerName || '').trim() || cart.customerName === 'Cliente sin identificar') {
+        Alert.alert('Razón social requerida', 'Ingrese el nombre o razón social del cliente para la Factura.');
+        return;
+      }
+    }
+
     try {
       setPosLoading(true);
+      const parsedReceived = parseFloat(cart.amountReceived);
       const salePayload = {
-        cliente_nombre: cart.customerName || 'Público General',
+        cliente_nombre: cart.customerName || 'Cliente sin identificar',
         cliente_documento: cart.customerDocument || null,
+        tipo_comprobante: cart.receiptType || 'Boleta',
         metodo_pago: cart.paymentMethod,
+        monto_recibido: Number.isFinite(parsedReceived) && parsedReceived >= cart.total
+          ? parsedReceived
+          : cart.total,
         descuento: cart.discount,
         items: cart.items.map((i) => ({
           producto_id: i.product.id,
@@ -307,21 +327,65 @@ export default function SalesScreen({ navigation }) {
             {/* Customer & Payment Setup */}
             <Card style={styles.cartCard}>
               <Card.Content>
+                <Text style={styles.sectionHeading}>Tipo de Comprobante (SUNAT)</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.paymentScroll}>
+                  {RECEIPT_TYPES.map((type) => {
+                    const isSelected = cart.receiptType === type;
+                    return (
+                      <TouchableOpacity
+                        key={type}
+                        style={[styles.paymentChip, isSelected && styles.paymentChipActive]}
+                        onPress={() => dispatch(setReceiptType(type))}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected: isSelected }}
+                      >
+                        <Text style={[styles.paymentChipText, isSelected && styles.paymentChipTextActive]}>
+                          {type}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+
                 <Text style={styles.sectionHeading}>Datos del Cliente</Text>
                 <View style={styles.formRow}>
                   <TextInput
-                    label="Nombre del Cliente"
+                    label={cart.receiptType === 'Factura' ? 'Razón Social *' : 'Nombre del Cliente'}
                     value={cart.customerName}
                     onChangeText={(val) => dispatch(setCustomer({ name: val }))}
                     mode="outlined"
                     style={[styles.input, styles.halfInput]}
                   />
                   <TextInput
-                    label="DNI / RUC"
+                    label={cart.receiptType === 'Factura' ? 'RUC (11 dígitos) *' : 'DNI / RUC'}
                     value={cart.customerDocument}
                     onChangeText={(val) => dispatch(setCustomer({ document: val }))}
                     mode="outlined"
                     keyboardType="numeric"
+                    maxLength={11}
+                    style={[styles.input, styles.halfInput]}
+                  />
+                </View>
+
+                <View style={styles.formRow}>
+                  <TextInput
+                    label="Monto Recibido (S/)"
+                    value={String(cart.amountReceived || '')}
+                    onChangeText={(val) => dispatch(setAmountReceived(val))}
+                    keyboardType="numeric"
+                    mode="outlined"
+                    placeholder={cart.total.toFixed(2)}
+                    style={[styles.input, styles.halfInput]}
+                  />
+                  <TextInput
+                    label="Vuelto Estimado (S/)"
+                    value={
+                      parseFloat(cart.amountReceived) >= cart.total
+                        ? (parseFloat(cart.amountReceived) - cart.total).toFixed(2)
+                        : '0.00'
+                    }
+                    mode="outlined"
+                    editable={false}
                     style={[styles.input, styles.halfInput]}
                   />
                 </View>
