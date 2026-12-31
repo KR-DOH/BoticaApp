@@ -1,5 +1,32 @@
 const { Op } = require('sequelize');
-const { Product, Supplier } = require('../models');
+const { sequelize, Product, Supplier } = require('../models');
+
+const ALLOWED_PRODUCT_FIELDS = [
+  'nombre',
+  'descripcion',
+  'precio',
+  'costo',
+  'stock',
+  'stock_minimo',
+  'categoria',
+  'codigo_barra',
+  'lote',
+  'proveedor_id',
+  'fecha_vencimiento',
+  'requiere_receta',
+  'imagen_url',
+  'activo',
+];
+
+const pickAllowed = (source, allowedKeys) => {
+  const result = {};
+  for (const key of allowedKeys) {
+    if (source[key] !== undefined) {
+      result[key] = source[key];
+    }
+  }
+  return result;
+};
 
 const getAllProducts = async (req, res, next) => {
   try {
@@ -24,9 +51,9 @@ const getAllProducts = async (req, res, next) => {
     }
 
     if (lowStock === 'true') {
-      where.stock = {
-        [Op.lte]: req.sequelize ? req.sequelize.col('stock_minimo') : 10,
-      };
+      where[Op.and] = [
+        sequelize.where(sequelize.col('stock'), '<=', sequelize.col('stock_minimo')),
+      ];
     }
 
     const queryOptions = {
@@ -98,10 +125,17 @@ const createProduct = async (req, res, next) => {
       imagen_url,
     } = req.body;
 
+    if (!nombre || precio === undefined || Number.isNaN(parseFloat(precio)) || parseFloat(precio) < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Nombre y precio válido son obligatorios',
+      });
+    }
+
     const product = await Product.create({
-      nombre,
+      nombre: String(nombre).trim(),
       descripcion,
-      precio,
+      precio: parseFloat(precio),
       costo: costo || 0,
       stock: stock || 0,
       stock_minimo: stock_minimo || 10,
@@ -136,7 +170,8 @@ const updateProduct = async (req, res, next) => {
       });
     }
 
-    await product.update(req.body);
+    const payload = pickAllowed(req.body, ALLOWED_PRODUCT_FIELDS);
+    await product.update(payload);
 
     res.json({
       success: true,
@@ -195,7 +230,9 @@ const getStockAlerts = async (req, res, next) => {
     const lowStockProducts = await Product.findAll({
       where: {
         activo: true,
-        stock: { [Op.lte]: 10 },
+        [Op.and]: [
+          sequelize.where(sequelize.col('stock'), '<=', sequelize.col('stock_minimo')),
+        ],
       },
       order: [['stock', 'ASC']],
     });

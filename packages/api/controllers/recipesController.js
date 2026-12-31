@@ -100,6 +100,28 @@ const createRecipe = async (req, res, next) => {
   }
 };
 
+const ALLOWED_RECIPE_FIELDS = [
+  'paciente_nombre',
+  'paciente_documento',
+  'medico',
+  'colegiatura_medico',
+  'diagnostico',
+  'detalles',
+  'fecha_emision',
+  'fecha_vencimiento',
+  'estado',
+];
+
+const pickAllowed = (source, allowedKeys) => {
+  const result = {};
+  for (const key of allowedKeys) {
+    if (source[key] !== undefined) {
+      result[key] = source[key];
+    }
+  }
+  return result;
+};
+
 const updateRecipe = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -112,7 +134,8 @@ const updateRecipe = async (req, res, next) => {
       });
     }
 
-    await recipe.update(req.body);
+    const payload = pickAllowed(req.body, ALLOWED_RECIPE_FIELDS);
+    await recipe.update(payload);
 
     res.json({
       success: true,
@@ -133,6 +156,13 @@ const dispenseRecipe = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: 'Receta no encontrada',
+      });
+    }
+
+    if (recipe.estado === 'Atendida') {
+      return res.status(400).json({
+        success: false,
+        message: 'Esta receta ya fue atendida previamente',
       });
     }
 

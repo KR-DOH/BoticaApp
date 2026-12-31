@@ -106,7 +106,10 @@ const createSale = async (req, res, next) => {
 
     // Check stock and calculate amounts
     for (const item of items) {
-      const product = await Product.findByPk(item.producto_id, { transaction });
+      const product = await Product.findByPk(item.producto_id, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
       if (!product) {
         await transaction.rollback();
         return res.status(404).json({
@@ -116,7 +119,7 @@ const createSale = async (req, res, next) => {
       }
 
       const quantity = parseInt(item.cantidad, 10);
-      if (quantity <= 0) {
+      if (!Number.isInteger(quantity) || quantity <= 0) {
         await transaction.rollback();
         return res.status(400).json({
           success: false,
@@ -147,14 +150,17 @@ const createSale = async (req, res, next) => {
       });
     }
 
-    const discountAmount = parseFloat(descuento) || 0;
+    const rawDiscount = parseFloat(descuento);
+    const discountAmount = Number.isFinite(rawDiscount) && rawDiscount > 0
+      ? Math.min(rawDiscount, calculatedSubtotal)
+      : 0;
     const baseAmount = Math.max(0, calculatedSubtotal - discountAmount);
     const igvAmount = parseFloat((baseAmount * 0.18).toFixed(2));
     const totalAmount = parseFloat((baseAmount + igvAmount).toFixed(2));
 
-    // Generate unique receipt number
-    const countSales = await Sale.count({ transaction });
-    const receiptNumber = `B001-${String(countSales + 1).padStart(8, '0')}`;
+    // Generate sequential receipt number safely from max ID
+    const lastId = (await Sale.max('id', { transaction })) || 0;
+    const receiptNumber = `B001-${String(lastId + 1).padStart(8, '0')}`;
 
     const sale = await Sale.create({
       numero_comprobante: receiptNumber,
@@ -208,22 +214,18 @@ const getSalesSummary = async (req, res, next) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const todaySales = await Sale.findAll({
-      where: {
-        fecha: { [Op.gte]: today },
-      },
-    });
-
-    const totalTodayRevenue = todaySales.reduce((acc, curr) => acc + parseFloat(curr.total), 0);
-    const totalSalesCount = await Sale.count();
-    const allSales = await Sale.findAll();
-    const allTimeRevenue = allSales.reduce((acc, curr) => acc + parseFloat(curr.total), 0);
+    const [todayRevenueRaw, todaySalesCount, allTimeRevenueRaw, totalSalesCount] = await Promise.all([
+      Sale.sum('total', { where: { fecha: { [Op.gte]: today } } }),
+      Sale.count({ where: { fecha: { [Op.gte]: today } } }),
+      Sale.sum('total'),
+      Sale.count(),
+    ]);
 
     res.json({
       success: true,
-      todayRevenue: totalTodayRevenue,
-      todaySalesCount: todaySales.length,
-      allTimeRevenue,
+      todayRevenue: parseFloat(todayRevenueRaw) || 0,
+      todaySalesCount,
+      allTimeRevenue: parseFloat(allTimeRevenueRaw) || 0,
       totalSalesCount,
     });
   } catch (error) {
