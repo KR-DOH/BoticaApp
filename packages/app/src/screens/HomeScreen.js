@@ -238,18 +238,18 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
   },
   topBanner: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.primaryDark,
     paddingTop: 24,
     paddingBottom: 28,
     paddingHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
   },
   greetingContainer: {
     flex: 1,
@@ -331,9 +331,13 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     width: '48%',
+    minHeight: 96,
     padding: 16,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
     alignItems: 'center',
+    justifyContent: 'center',
     marginBottom: 12,
   },
   actionAvatar: {
@@ -348,7 +352,10 @@ const styles = StyleSheet.create({
   emptyCard: {
     marginHorizontal: 16,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    elevation: 0,
   },
   emptyContent: {
     alignItems: 'center',

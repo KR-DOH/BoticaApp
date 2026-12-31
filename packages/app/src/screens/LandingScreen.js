@@ -50,10 +50,6 @@ export default function LandingScreen({ navigation }) {
       {/* Services Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <View style={styles.sectionTag}>
-            <HeartPulse size={14} color={COLORS.primary} strokeWidth={2.5} />
-            <Text style={styles.sectionTagText}>SERVICIOS INTEGRALES</Text>
-          </View>
           <Text style={styles.sectionTitle}>Nuestros Servicios de Salud</Text>
           <Text style={styles.sectionSubtitle}>
             Comprometidos con el bienestar integral y la atención de calidad para ti y tu familia
@@ -107,11 +103,6 @@ export default function LandingScreen({ navigation }) {
                 <Building2 size={32} color={COLORS.primary} strokeWidth={2.2} />
               </View>
 
-              <View style={styles.sectionTag}>
-                <Sparkles size={14} color={COLORS.primary} strokeWidth={2.5} />
-                <Text style={styles.sectionTagText}>TRAYECTORIA Y COMPROMISO</Text>
-              </View>
-
               <Text style={styles.aboutTitle}>Calidad, Vocación y Vanguardia Tecnológica</Text>
               
               <Text style={styles.aboutText}>
@@ -156,10 +147,6 @@ export default function LandingScreen({ navigation }) {
       {/* Contact Section */}
       <View style={styles.contactSection}>
         <View style={styles.sectionHeader}>
-          <View style={styles.sectionTag}>
-            <Phone size={14} color={COLORS.primary} strokeWidth={2.5} />
-            <Text style={styles.sectionTagText}>CANALES DE ATENCIÓN</Text>
-          </View>
           <Text style={styles.sectionTitle}>Estamos a tu Disposición 24/7</Text>
           <Text style={styles.sectionSubtitle}>
             Comunícate con nuestro equipo farmacéutico a través de cualquiera de nuestros puntos de contacto
@@ -288,15 +275,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   aboutCard: {
-    borderRadius: 24,
-    backgroundColor: '#FFFFFF',
-    elevation: 4,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
+    borderRadius: 16,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.border,
+    elevation: 0,
   },
   aboutContent: {
     padding: 36,
@@ -382,15 +365,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 250,
     minWidth: 220,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    elevation: 3,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
+    elevation: 0,
   },
   contactCardContent: {
     padding: 24,

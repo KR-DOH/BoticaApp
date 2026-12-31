@@ -145,9 +145,12 @@ export default function SalesScreen({ navigation }) {
         <TouchableOpacity
           style={[styles.tabBtn, activeTab === 'pos' && styles.tabBtnActive]}
           onPress={() => setActiveTab('pos')}
+          accessibilityRole="tab"
+          accessibilityLabel="Nueva Venta POS"
+          accessibilityState={{ selected: activeTab === 'pos' }}
         >
           <Text style={[styles.tabText, activeTab === 'pos' && styles.tabTextActive]}>
-            🛒 Nueva Venta (POS)
+            Nueva Venta (POS)
           </Text>
           {cart.items.length > 0 && (
             <View style={styles.cartCountBadge}>
@@ -159,9 +162,12 @@ export default function SalesScreen({ navigation }) {
         <TouchableOpacity
           style={[styles.tabBtn, activeTab === 'history' && styles.tabBtnActive]}
           onPress={() => setActiveTab('history')}
+          accessibilityRole="tab"
+          accessibilityLabel="Historial de Ventas"
+          accessibilityState={{ selected: activeTab === 'history' }}
         >
           <Text style={[styles.tabText, activeTab === 'history' && styles.tabTextActive]}>
-            📋 Historial de Ventas
+            Historial de Ventas
           </Text>
         </TouchableOpacity>
       </View>
@@ -205,7 +211,12 @@ export default function SalesScreen({ navigation }) {
                           Stock: {p.stock} | S/. {parseFloat(p.precio).toFixed(2)}
                         </Text>
                       </View>
-                      <IconButton icon="plus-circle" size={22} iconColor={COLORS.primary} />
+                      <IconButton
+                        icon="plus-circle"
+                        size={24}
+                        iconColor={COLORS.primary}
+                        accessibilityLabel={`Agregar ${p.nombre}`}
+                      />
                     </TouchableOpacity>
                   ))}
                 </View>

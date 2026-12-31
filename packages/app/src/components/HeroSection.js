@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Dimensions, Platform, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Menu, LogIn, ShieldCheck, Truck, Clock, Award, Sparkles } from 'lucide-react-native';
+import { Menu, LogIn, ShieldCheck, Truck, Clock, Award, Cross, ArrowRight } from 'lucide-react-native';
 import { COLORS } from '../constants';
 
 const { width } = Dimensions.get('window');
@@ -11,7 +11,7 @@ export default function HeroSection({ onPress, onMenuPress, onCatalogPress, onAb
   
   return (
     <LinearGradient
-      colors={['#007A4D', '#00A86B', '#007BFF']}
+      colors={COLORS.gradientPrimary}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.hero}
@@ -24,12 +24,14 @@ export default function HeroSection({ onPress, onMenuPress, onCatalogPress, onAb
               onPress={onMenuPress}
               style={styles.iconButton}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Abrir menú de navegación"
             >
               <Menu size={22} color="#FFFFFF" strokeWidth={2.5} />
             </TouchableOpacity>
           )}
           <View style={styles.logoBadge}>
-            <Sparkles size={18} color="#FFFFFF" strokeWidth={2.5} />
+            <Cross size={18} color="#FFFFFF" strokeWidth={2.5} />
           </View>
           <View>
             <Text style={styles.navBrandText}>Boticas San Juan</Text>
@@ -41,6 +43,8 @@ export default function HeroSection({ onPress, onMenuPress, onCatalogPress, onAb
           onPress={onPress}
           style={styles.loginHeaderBtn}
           activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Ingresar al sistema"
         >
           <LogIn size={18} color={COLORS.primary} strokeWidth={2.5} />
           <Text style={styles.loginHeaderBtnText}>Ingresar</Text>
@@ -61,11 +65,6 @@ export default function HeroSection({ onPress, onMenuPress, onCatalogPress, onAb
 
       {/* Hero Body Content */}
       <View style={[styles.content, isLargeScreen && styles.contentLarge]}>
-        <View style={styles.pillBadge}>
-          <Sparkles size={14} color="#FFFFFF" strokeWidth={2.5} />
-          <Text style={styles.pillBadgeText}>CALIDAD SANITARIA Y SERVICIO PREMIUM</Text>
-        </View>
-
         <Text style={[styles.title, isLargeScreen && styles.titleLarge]}>
           Cuidamos de tu Salud con Confianza y Rapidez
         </Text>
@@ -79,10 +78,24 @@ export default function HeroSection({ onPress, onMenuPress, onCatalogPress, onAb
             style={styles.primaryCta}
             onPress={onPress}
             activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityLabel="Acceder al sistema"
           >
-            <LogIn size={20} color={COLORS.primary} strokeWidth={2.5} />
+            <LogIn size={20} color={COLORS.primaryDark} strokeWidth={2.5} />
             <Text style={styles.primaryCtaText}>Acceder al Sistema</Text>
           </TouchableOpacity>
+          {onCatalogPress && (
+            <TouchableOpacity
+              style={styles.secondaryCta}
+              onPress={onCatalogPress}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Ver catálogo público de medicamentos"
+            >
+              <Text style={styles.secondaryCtaText}>Ver Catálogo</Text>
+              <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.5} />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Trust Badges */}
@@ -186,7 +199,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.4)',
   },
   iconButton: {
-    padding: 8,
+    minWidth: 44,
+    minHeight: 44,
+    padding: 10,
     borderRadius: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     justifyContent: 'center',
@@ -275,29 +290,49 @@ const styles = StyleSheet.create({
   },
   ctaRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 14,
     marginBottom: 44,
   },
   primaryCta: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+    minHeight: 48,
     backgroundColor: '#FFFFFF',
-    paddingVertical: 15,
-    paddingHorizontal: 32,
-    borderRadius: 30,
-    elevation: 6,
+    paddingVertical: 14,
+    paddingHorizontal: 30,
+    borderRadius: 28,
+    elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
   },
   primaryCtaText: {
-    color: COLORS.primary,
-    fontSize: 17,
+    color: COLORS.primaryDark,
+    fontSize: 16,
     fontWeight: '800',
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
+  },
+  secondaryCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 48,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
+    paddingVertical: 14,
+    paddingHorizontal: 26,
+    borderRadius: 28,
+  },
+  secondaryCtaText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   trustGrid: {
     width: '100%',

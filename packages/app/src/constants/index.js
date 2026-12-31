@@ -1,29 +1,29 @@
 export const COLORS = {
-  primary: '#00A86B', // Verde farmacia profesional (Emerald)
-  primaryDark: '#007A4D',
-  primaryLight: '#E8F8F2',
-  secondary: '#007BFF', // Azul confiable (Royal Blue)
-  secondaryDark: '#0056B3',
-  secondaryLight: '#E3F2FD',
-  accent: '#FF6B35', // Naranja coral para destacar
-  accentLight: '#FFF0EA',
-  background: '#F8F9FA', // Fondo claro y limpio
+  primary: '#15803D', // Verde farmacia accesible (WCAG AA/AAA)
+  primaryDark: '#14532D',
+  primaryLight: '#DCFCE7',
+  secondary: '#0369A1', // Azul clínico de confianza
+  secondaryDark: '#075985',
+  secondaryLight: '#E0F2FE',
+  accent: '#0369A1', // Acento coherente con identidad clínica
+  accentLight: '#E0F2FE',
+  background: '#F4FBF6', // Fondo limpio y sereno
   surface: '#FFFFFF', // Superficie blanca
-  surfaceVariant: '#F1F5F9',
-  text: '#1E293B', // Texto oscuro pizarra (Slate 800)
-  textSecondary: '#64748B', // Texto secundario (Slate 500)
-  textMuted: '#94A3B8',
-  border: '#E2E8F0',
+  surfaceVariant: '#E8F0F1',
+  text: '#14532D', // Texto principal de alto contraste
+  textSecondary: '#475569', // Texto secundario legible (Slate 600)
+  textMuted: '#64748B',
+  border: '#BBF7D0',
   
   // Estados y alertas
-  success: '#10B981', // Verde éxito
-  successLight: '#D1FAE5',
-  error: '#EF4444', // Rojo error
+  success: '#15803D', // Verde éxito accesible
+  successLight: '#DCFCE7',
+  error: '#DC2626', // Rojo error accesible
   errorLight: '#FEE2E2',
-  warning: '#F59E0B', // Ámbar advertencia
+  warning: '#B45309', // Ámbar de alto contraste
   warningLight: '#FEF3C7',
-  info: '#3B82F6', // Azul información
-  infoLight: '#DBEAFE',
+  info: '#0369A1', // Azul información
+  infoLight: '#E0F2FE',
 
   // Colores adicionales para UI moderna y decorativa
   teal: '#0D9488',
@@ -45,10 +45,10 @@ export const COLORS = {
   dark: '#0F172A',
   
   // Gradientes
-  gradientPrimary: ['#00A86B', '#007BFF'],
-  gradientSuccess: ['#10B981', '#059669'],
-  gradientWarning: ['#F59E0B', '#D97706'],
-  gradientDanger: ['#EF4444', '#DC2626'],
+  gradientPrimary: ['#14532D', '#15803D', '#0369A1'],
+  gradientSuccess: ['#15803D', '#14532D'],
+  gradientWarning: ['#B45309', '#92400E'],
+  gradientDanger: ['#DC2626', '#B91C1C'],
   gradientDark: ['#1E293B', '#0F172A'],
 
   // Tarjetas y elevación
