@@ -4,13 +4,21 @@ const { RECEIPT_SERIES } = require('../config/company');
 
 const getAllSales = async (req, res, next) => {
   try {
-    const { startDate, endDate, metodo_pago, search, limit, offset } = req.query;
+    const { startDate, endDate, tipo_comprobante, metodo_pago, search, page, limit, offset } = req.query;
     const where = {};
 
     if (startDate && endDate) {
       where.fecha = {
         [Op.between]: [new Date(startDate), new Date(endDate)],
       };
+    } else if (startDate) {
+      where.fecha = { [Op.gte]: new Date(startDate) };
+    } else if (endDate) {
+      where.fecha = { [Op.lte]: new Date(endDate) };
+    }
+
+    if (tipo_comprobante && tipo_comprobante !== 'Todos') {
+      where.tipo_comprobante = tipo_comprobante;
     }
 
     if (metodo_pago && metodo_pago !== 'Todos') {
@@ -21,6 +29,7 @@ const getAllSales = async (req, res, next) => {
       where[Op.or] = [
         { numero_comprobante: { [Op.iLike]: `%${search}%` } },
         { cliente_nombre: { [Op.iLike]: `%${search}%` } },
+        { cliente_documento: { [Op.iLike]: `%${search}%` } },
       ];
     }
 
@@ -31,20 +40,46 @@ const getAllSales = async (req, res, next) => {
         {
           model: SaleItem,
           as: 'detalles',
-          include: [{ model: Product, as: 'producto', attributes: ['id', 'nombre', 'categoria', 'precio'] }],
+          include: [
+            {
+              model: Product,
+              as: 'producto',
+              attributes: ['id', 'nombre', 'categoria', 'precio', 'codigo_barra', 'imagen_url'],
+            },
+          ],
         },
       ],
       order: [['fecha', 'DESC']],
+      distinct: true,
     };
 
-    if (limit) queryOptions.limit = parseInt(limit, 10);
-    if (offset) queryOptions.offset = parseInt(offset, 10);
+    const hasPaging = page !== undefined || limit !== undefined || offset !== undefined;
+    const parsedPage = page ? Math.max(1, parseInt(page, 10) || 1) : 1;
+    const parsedLimit = limit
+      ? Math.min(200, Math.max(1, parseInt(limit, 10) || 12))
+      : page
+        ? 12
+        : null;
+
+    if (parsedLimit) {
+      queryOptions.limit = parsedLimit;
+      queryOptions.offset = offset !== undefined
+        ? Math.max(0, parseInt(offset, 10) || 0)
+        : (parsedPage - 1) * parsedLimit;
+    } else if (offset !== undefined) {
+      queryOptions.offset = Math.max(0, parseInt(offset, 10) || 0);
+    }
 
     const { count, rows } = await Sale.findAndCountAll(queryOptions);
+    const effectiveLimit = parsedLimit || count || 1;
+    const totalPages = Math.max(1, Math.ceil(count / effectiveLimit));
 
     res.json({
       success: true,
       total: count,
+      page: hasPaging ? parsedPage : 1,
+      limit: parsedLimit || count,
+      totalPages,
       sales: rows,
     });
   } catch (error) {
@@ -130,7 +165,8 @@ const createSale = async (req, res, next) => {
     let calculatedSubtotal = 0;
     const itemsToCreate = [];
 
-    // Check stock and calculate amounts
+    // Check stock, resolve unit/factor, allow edited price (>0, <=100000), calculate amounts
+    const VALID_UNITS = ['UNIDAD', 'BLISTER', 'CAJA'];
     for (const item of items) {
       const product = await Product.findByPk(item.producto_id, {
         transaction,
@@ -153,24 +189,80 @@ const createSale = async (req, res, next) => {
         });
       }
 
-      if (product.stock < quantity) {
+      const unidad = item.unidad ? String(item.unidad).toUpperCase().trim() : 'UNIDAD';
+      if (!VALID_UNITS.includes(unidad)) {
         await transaction.rollback();
         return res.status(400).json({
           success: false,
-          message: `Stock insuficiente para "${product.nombre}". Stock disponible: ${product.stock}, solicitado: ${quantity}`,
+          message: `Unidad "${unidad}" no válida. Use UNIDAD, BLISTER o CAJA.`,
         });
       }
 
-      const unitPrice = parseFloat(product.precio);
-      const lineSubtotal = unitPrice * quantity;
+      let factor = 1;
+      let defaultUnitPrice = parseFloat(product.precio);
+
+      if (unidad === 'BLISTER') {
+        const upb = parseInt(product.unidades_por_blister, 10);
+        if (!upb || upb <= 0) {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `"${product.nombre}" no tiene presentación por BLISTER disponible.`,
+          });
+        }
+        factor = upb;
+        defaultUnitPrice = product.precio_blister !== null && product.precio_blister !== undefined
+          ? parseFloat(product.precio_blister)
+          : parseFloat((parseFloat(product.precio) * factor).toFixed(2));
+      } else if (unidad === 'CAJA') {
+        const upc = parseInt(product.unidades_por_caja, 10);
+        if (!upc || upc <= 0) {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `"${product.nombre}" no tiene presentación por CAJA disponible.`,
+          });
+        }
+        factor = upc;
+        defaultUnitPrice = product.precio_caja !== null && product.precio_caja !== undefined
+          ? parseFloat(product.precio_caja)
+          : parseFloat((parseFloat(product.precio) * factor).toFixed(2));
+      }
+
+      const requiredBaseUnits = quantity * factor;
+      if (product.stock < requiredBaseUnits) {
+        await transaction.rollback();
+        return res.status(400).json({
+          success: false,
+          message: `Stock insuficiente para "${product.nombre}". Disponible: ${product.stock} unidad(es) base; solicitado: ${quantity} ${unidad} (${requiredBaseUnits} unidad(es) base).`,
+        });
+      }
+
+      let unitPrice = defaultUnitPrice;
+      if (item.precio_unitario !== undefined && item.precio_unitario !== null && item.precio_unitario !== '') {
+        const customPrice = parseFloat(item.precio_unitario);
+        if (!Number.isFinite(customPrice) || customPrice <= 0 || customPrice > 100000) {
+          await transaction.rollback();
+          return res.status(400).json({
+            success: false,
+            message: `Precio unitario inválido para "${product.nombre}". Debe ser mayor a 0 y hasta 100000.`,
+          });
+        }
+        unitPrice = parseFloat(customPrice.toFixed(2));
+      }
+
+      const lineSubtotal = parseFloat((unitPrice * quantity).toFixed(2));
       calculatedSubtotal += lineSubtotal;
 
-      // Deduct stock atomically
-      await product.update({ stock: product.stock - quantity }, { transaction });
+      // Deduct stock atomically in base units
+      await product.update({ stock: product.stock - requiredBaseUnits }, { transaction });
 
       itemsToCreate.push({
         producto_id: product.id,
         cantidad: quantity,
+        unidad,
+        factor,
+        precio_original: parseFloat(defaultUnitPrice.toFixed(2)),
         precio_unitario: unitPrice,
         subtotal: lineSubtotal,
       });

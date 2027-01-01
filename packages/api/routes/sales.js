@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const salesController = require('../controllers/salesController');
-const { verifyToken, optionalToken } = require('../middleware/auth');
+const { verifyToken } = require('../middleware/auth');
 const { requireRole } = require('../middleware/roles');
 
 /**
@@ -32,7 +32,7 @@ const { requireRole } = require('../middleware/roles');
  *       200:
  *         description: Historial de transacciones
  */
-router.get('/', optionalToken, salesController.getAllSales);
+router.get('/', verifyToken, requireRole(['admin', 'farmaceutico']), salesController.getAllSales);
 
 /**
  * @swagger
@@ -44,7 +44,7 @@ router.get('/', optionalToken, salesController.getAllSales);
  *       200:
  *         description: Resumen financiero
  */
-router.get('/summary', optionalToken, salesController.getSalesSummary);
+router.get('/summary', verifyToken, requireRole(['admin', 'farmaceutico']), salesController.getSalesSummary);
 
 /**
  * @swagger
@@ -64,7 +64,7 @@ router.get('/summary', optionalToken, salesController.getSalesSummary);
  *       404:
  *         description: Venta no encontrada
  */
-router.get('/:id', optionalToken, salesController.getSaleById);
+router.get('/:id', verifyToken, requireRole(['admin', 'farmaceutico']), salesController.getSaleById);
 
 /**
  * @swagger
@@ -108,6 +108,6 @@ router.get('/:id', optionalToken, salesController.getSaleById);
  *       400:
  *         description: Stock insuficiente o datos inválidos
  */
-router.post('/', optionalToken, salesController.createSale);
+router.post('/', verifyToken, requireRole(['admin', 'farmaceutico']), salesController.createSale);
 
 module.exports = router;

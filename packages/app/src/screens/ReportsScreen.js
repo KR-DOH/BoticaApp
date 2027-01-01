@@ -54,20 +54,37 @@ export default function ReportsScreen() {
     loadAnalytics();
   };
 
-  const handleExport = (type) => {
-    let url = '';
-    if (type === 'csv') {
-      url = reportsService.getExportCsvUrl('sales');
-    } else if (type === 'excel') {
-      url = reportsService.getExportExcelUrl();
-    } else if (type === 'pdf') {
-      url = reportsService.getExportPdfUrl();
-    }
+  const [exporting, setExporting] = useState(null);
 
-    if (Platform.OS === 'web') {
-      window.open(url, '_blank');
-    } else {
-      Linking.openURL(url);
+  const handleExport = async (type) => {
+    try {
+      setError(null);
+      setExporting(type);
+      if (Platform.OS === 'web') {
+        const res = await reportsService.exportReport('sales', type);
+        const blob = res.data;
+        const ext = type === 'excel' ? 'xlsx' : type === 'pdf' ? 'pdf' : 'csv';
+        const objectUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.setAttribute('download', `reporte_botica_${Date.now()}.${ext}`);
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode.removeChild(link);
+        window.URL.revokeObjectURL(objectUrl);
+      } else {
+        const url =
+          type === 'csv'
+            ? reportsService.getExportCsvUrl('sales')
+            : type === 'excel'
+              ? reportsService.getExportExcelUrl()
+              : reportsService.getExportPdfUrl();
+        Linking.openURL(url);
+      }
+    } catch (err) {
+      setError(err?.message || 'No se pudo descargar el reporte. Verifique su sesión.');
+    } finally {
+      setExporting(null);
     }
   };
 

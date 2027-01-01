@@ -1,7 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const reportsController = require('../controllers/reportsController');
-const { verifyToken, optionalToken } = require('../middleware/auth');
+const { verifyToken } = require('../middleware/auth');
+const { requireRole } = require('../middleware/roles');
 
 /**
  * @swagger
@@ -20,7 +21,7 @@ const { verifyToken, optionalToken } = require('../middleware/auth');
  *       200:
  *         description: Datos estadísticos y agregaciones para gráficos
  */
-router.get('/analytics', optionalToken, reportsController.getAnalytics);
+router.get('/analytics', verifyToken, requireRole(['admin', 'farmaceutico']), reportsController.getAnalytics);
 
 /**
  * @swagger
@@ -39,7 +40,7 @@ router.get('/analytics', optionalToken, reportsController.getAnalytics);
  *       200:
  *         description: Archivo CSV descargable
  */
-router.get('/export/csv', optionalToken, reportsController.exportCSV);
+router.get('/export/csv', verifyToken, requireRole(['admin', 'farmaceutico']), reportsController.exportCSV);
 
 /**
  * @swagger
@@ -51,7 +52,7 @@ router.get('/export/csv', optionalToken, reportsController.exportCSV);
  *       200:
  *         description: Archivo Excel descargable con hojas de ventas e inventario
  */
-router.get('/export/excel', optionalToken, reportsController.exportExcel);
+router.get('/export/excel', verifyToken, requireRole(['admin', 'farmaceutico']), reportsController.exportExcel);
 
 /**
  * @swagger
@@ -63,6 +64,6 @@ router.get('/export/excel', optionalToken, reportsController.exportExcel);
  *       200:
  *         description: Documento PDF oficial
  */
-router.get('/export/pdf', optionalToken, reportsController.exportPDF);
+router.get('/export/pdf', verifyToken, requireRole(['admin', 'farmaceutico']), reportsController.exportPDF);
 
 module.exports = router;

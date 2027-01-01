@@ -10,7 +10,7 @@ import {
 import { Avatar, Button, TextInput } from 'react-native-paper';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout, updateUser } from '../store/slices/authSlice';
-import { authService } from '../services/api';
+import { authService, setAuthToken } from '../services/api';
 import { COLORS, SPACING, BORDER_RADIUS, TYPOGRAPHY } from '../constants';
 
 const getInitials = (name) => {
@@ -74,7 +74,9 @@ export default function ProfileScreen({ navigation }) {
     }
   };
 
-  const handlePasswordSubmit = () => {
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  const handlePasswordSubmit = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       setPasswordMessage({
         type: 'error',
@@ -97,13 +99,31 @@ export default function ProfileScreen({ navigation }) {
       return;
     }
 
-    setPasswordMessage({
-      type: 'info',
-      text: 'El cambio de contraseña en línea aún no está habilitado en el servidor. Solicite el restablecimiento al administrador.',
-    });
+    try {
+      setSavingPassword(true);
+      setPasswordMessage(null);
+      const res = await authService.updateProfile({ currentPassword, newPassword });
+      if (res.success) {
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+        setPasswordMessage({
+          type: 'success',
+          text: 'Contraseña actualizada correctamente.',
+        });
+      }
+    } catch (err) {
+      setPasswordMessage({
+        type: 'error',
+        text: err?.message || 'No se pudo actualizar la contraseña.',
+      });
+    } finally {
+      setSavingPassword(false);
+    }
   };
 
   const performLogout = () => {
+    setAuthToken(null);
     dispatch(logout());
     navigation.navigate('Login');
   };

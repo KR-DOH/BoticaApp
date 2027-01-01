@@ -131,6 +131,15 @@ export const usersService = {
 // Reports Service
 export const reportsService = {
   getAnalytics: () => api.get('/api/reports/analytics').then(res => res.data),
+  exportReport: (type = 'sales', format = 'csv') => {
+    const path =
+      format === 'excel'
+        ? '/api/reports/export/excel'
+        : format === 'pdf'
+          ? '/api/reports/export/pdf'
+          : `/api/reports/export/csv?type=${type}`;
+    return api.get(path, { responseType: 'blob' });
+  },
   getExportCsvUrl: (type = 'sales') => `${BASE_URL}/api/reports/export/csv?type=${type}`,
   getExportExcelUrl: () => `${BASE_URL}/api/reports/export/excel`,
   getExportPdfUrl: () => `${BASE_URL}/api/reports/export/pdf`,

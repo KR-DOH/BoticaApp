@@ -1,7 +1,7 @@
 const { Op } = require('sequelize');
 const ExcelJS = require('exceljs');
 const PDFDocument = require('pdfkit');
-const { Sale, SaleItem, Product, User, Supplier } = require('../models');
+const { sequelize, Sale, SaleItem, Product, User, Supplier } = require('../models');
 
 /**
  * Get comprehensive analytics for charts and dashboard
@@ -62,15 +62,18 @@ const getAnalytics = async (req, res, next) => {
       .sort((a, b) => b.quantity - a.quantity)
       .slice(0, 5);
 
-    // Products & stock metrics
-    const totalProducts = await Product.count({ where: { activo: true } });
-    const lowStockProducts = await Product.findAll({
-      where: {
-        activo: true,
-        stock: { [Op.lte]: 10 },
-      },
-      limit: 10,
-    });
+    // Products & stock metrics (real comparison against stock_minimo)
+    const lowStockWhere = {
+      activo: true,
+      [Op.and]: [
+        sequelize.where(sequelize.col('stock'), '<=', sequelize.col('stock_minimo')),
+      ],
+    };
+    const [totalProducts, lowStockCount, lowStockProducts] = await Promise.all([
+      Product.count({ where: { activo: true } }),
+      Product.count({ where: lowStockWhere }),
+      Product.findAll({ where: lowStockWhere, order: [['stock', 'ASC']], limit: 10 }),
+    ]);
 
     res.json({
       success: true,
@@ -78,7 +81,7 @@ const getAnalytics = async (req, res, next) => {
         totalRevenue: parseFloat(totalRevenue.toFixed(2)),
         totalSalesCount,
         totalProducts,
-        lowStockCount: lowStockProducts.length,
+        lowStockCount,
         monthlyData: {
           labels: months,
           revenue: monthlyTotals.map(val => parseFloat(val.toFixed(2))),
@@ -256,7 +259,7 @@ const exportPDF = async (req, res, next) => {
     doc.fillColor('#2C3E50');
 
     // Summary Section
-    const allSales = await Sale.findAll();
+    const allSales = await Sale.findAll({ order: [['fecha', 'DESC']] });
     const totalRev = allSales.reduce((sum, s) => sum + parseFloat(s.total || 0), 0);
     const totalProds = await Product.count({ where: { activo: true } });
 

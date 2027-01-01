@@ -67,7 +67,7 @@ async function seed() {
     const supplierMap = new Map(suppliers.map((s) => [s.nombre, s.id]));
     console.log(`[Seed] ${suppliers.length} proveedores creados.`);
 
-    // 3. 100 unique products with 100 unique verified local images
+    // 3. 100 unique products with 100 unique verified local images & selling units
     const productsPayload = catalogData.map((item) => ({
       nombre: item.nombre,
       descripcion: item.descripcion,
@@ -82,6 +82,10 @@ async function seed() {
       fecha_vencimiento: item.fecha_vencimiento,
       requiere_receta: !!item.requiere_receta,
       imagen_url: item.imagen_url,
+      unidades_por_blister: item.unidades_por_blister || null,
+      unidades_por_caja: item.unidades_por_caja || null,
+      precio_blister: item.precio_blister || null,
+      precio_caja: item.precio_caja || null,
       activo: true,
     }));
     const products = await Product.bulkCreate(productsPayload);
@@ -116,6 +120,9 @@ async function seed() {
       venta_id: saleBoleta.id,
       producto_id: p2.id,
       cantidad: 2,
+      unidad: 'UNIDAD',
+      factor: 1,
+      precio_original: p2.precio,
       precio_unitario: p2.precio,
       subtotal: bSub,
     });
@@ -144,6 +151,9 @@ async function seed() {
       venta_id: saleFactura.id,
       producto_id: p0.id,
       cantidad: 1,
+      unidad: 'UNIDAD',
+      factor: 1,
+      precio_original: p0.precio,
       precio_unitario: p0.precio,
       subtotal: p0.precio,
     });
@@ -151,6 +161,9 @@ async function seed() {
       venta_id: saleFactura.id,
       producto_id: p1.id,
       cantidad: 1,
+      unidad: 'UNIDAD',
+      factor: 1,
+      precio_original: p1.precio,
       precio_unitario: p1.precio,
       subtotal: p1.precio,
     });
@@ -179,6 +192,9 @@ async function seed() {
       venta_id: saleNota.id,
       producto_id: p2.id,
       cantidad: 3,
+      unidad: 'UNIDAD',
+      factor: 1,
+      precio_original: p2.precio,
       precio_unitario: p2.precio,
       subtotal: nvSub,
     });

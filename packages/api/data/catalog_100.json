@@ -13,7 +13,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "00141.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/00141.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/00141.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": 2,
+    "precio_blister": null,
+    "precio_caja": 23.85
   },
   {
     "nombre": "BISOLVON ADULTOS 8 mg/5 mL",
@@ -29,7 +33,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "00796.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/00796.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/00796.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "BUSCAPINA COMPOSITUM N",
@@ -45,7 +53,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "00803-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/00803-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/00803-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 47.5,
+    "precio_caja": 90
   },
   {
     "nombre": "HISALER 10 mg",
@@ -61,7 +73,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": false,
     "imagen_archivo": "01734.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/01734.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/01734.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 311.13,
+    "precio_caja": 884.25
   },
   {
     "nombre": "FRUTTIFLEX 50 SABOR A FRESA ELECTROLITOS 50 mEq/L Na",
@@ -77,7 +93,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "01935.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/01935.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/01935.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "PYRIDIUM 100 mg",
@@ -93,7 +113,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": false,
     "imagen_archivo": "02297.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/02297.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/02297.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 232.75,
+    "precio_caja": 441
   },
   {
     "nombre": "KETOPROFENO 100 mg/2 mL",
@@ -109,7 +133,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": true,
     "imagen_archivo": "03101.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/03101.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/03101.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "IBUPROFENO 400 mg",
@@ -125,7 +153,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "03114.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/03114.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/03114.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 154.38,
+    "precio_caja": 292.5
   },
   {
     "nombre": "ENALAPRIL 10 mg",
@@ -141,7 +173,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": true,
     "imagen_archivo": "03153.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/03153.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/03153.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 418,
+    "precio_caja": 792
   },
   {
     "nombre": "BUSCAPINA 20 mg/mL",
@@ -157,7 +193,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": true,
     "imagen_archivo": "03210.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/03210.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/03210.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "DIBROLAX 5 mg",
@@ -173,7 +213,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "04074-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/04074-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/04074-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 339.63,
+    "precio_caja": 643.5
   },
   {
     "nombre": "AERO OM SABOR A FRESAS 100 mg/mL",
@@ -189,7 +233,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": false,
     "imagen_archivo": "04458.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/04458.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/04458.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "KETOPROFENO 100 mg",
@@ -205,7 +253,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": false,
     "imagen_archivo": "05354.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/05354.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/05354.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 261.25,
+    "precio_caja": 742.5
   },
   {
     "nombre": "PARACETAMOL 500 mg",
@@ -221,7 +273,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "05596.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/05596.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/05596.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 524.88,
+    "precio_caja": 994.5
   },
   {
     "nombre": "IRRIGOR PLUS 100 mg + 30 mg",
@@ -237,7 +293,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "06873.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/06873.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/06873.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 182.88,
+    "precio_caja": 346.5
   },
   {
     "nombre": "ACICLOVIR 200 mg",
@@ -253,7 +313,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": false,
     "imagen_archivo": "07421.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/07421.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/07421.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 446.5,
+    "precio_caja": 1269
   },
   {
     "nombre": "KETOCONAZOL 2%",
@@ -269,7 +333,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "07460.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/07460.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/07460.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 104.5,
+    "precio_caja": 198
   },
   {
     "nombre": "DIMENHIDRINATO 50 mg",
@@ -285,7 +353,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": false,
     "imagen_archivo": "08725-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/08725-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/08725-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 368.13,
+    "precio_caja": 697.5
   },
   {
     "nombre": "PREDNISONA 5 mg",
@@ -301,7 +373,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": true,
     "imagen_archivo": "08967.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/08967.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/08967.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 631.75,
+    "precio_caja": 1795.5
   },
   {
     "nombre": "SILDENAFILO 50 mg",
@@ -317,7 +393,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "09042.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/09042.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/09042.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 289.75,
+    "precio_caja": 549
   },
   {
     "nombre": "CLORANFENICOL 500 mg",
@@ -333,7 +413,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": true,
     "imagen_archivo": "09798.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/09798.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/09798.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 553.38,
+    "precio_caja": 1048.5
   },
   {
     "nombre": "MEDICORT 4 mg/2 mL",
@@ -349,7 +433,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": true,
     "imagen_archivo": "10012.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10012.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10012.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CLOTRIMAZOL 1%",
@@ -365,7 +453,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "10100.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10100.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10100.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": 20,
+    "precio_blister": null,
+    "precio_caja": 900
   },
   {
     "nombre": "CORTIFLEX 0.025 %",
@@ -381,7 +473,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": false,
     "imagen_archivo": "10133.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10133.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10133.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "DICLOXACILINA 250 mg/5 mL",
@@ -397,7 +493,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "10569.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10569.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10569.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CLOBETASOL 0.05 %",
@@ -413,7 +513,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "10673.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10673.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10673.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": null,
+    "precio_blister": 54.63,
+    "precio_caja": null
   },
   {
     "nombre": "ACICLOVIR 5%",
@@ -429,7 +533,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "10977.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/10977.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/10977.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 318.25,
+    "precio_caja": 603
   },
   {
     "nombre": "AMPICILINA 500 mg",
@@ -445,7 +553,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": true,
     "imagen_archivo": "11838.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/11838.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/11838.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 581.88,
+    "precio_caja": 1653.75
   },
   {
     "nombre": "APRONAX 550 mg",
@@ -461,7 +573,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "12313-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12313-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12313-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 239.88,
+    "precio_caja": 454.5
   },
   {
     "nombre": "DOLONET FORTE 400 mg",
@@ -477,7 +593,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": false,
     "imagen_archivo": "12500-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12500-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12500-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 503.5,
+    "precio_caja": 954
   },
   {
     "nombre": "ATORVASTATINA 20 mg",
@@ -493,7 +613,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": true,
     "imagen_archivo": "12545.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12545.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12545.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 161.5,
+    "precio_caja": 459
   },
   {
     "nombre": "CIPROFLOXACINO 500 mg",
@@ -509,7 +633,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": true,
     "imagen_archivo": "12560.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12560.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12560.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 425.13,
+    "precio_caja": 805.5
   },
   {
     "nombre": "CLORFENAMINA MALEATO 2 mg/5 mL",
@@ -525,7 +653,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": false,
     "imagen_archivo": "12575.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12575.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12575.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "ACI BASIC 400 mg + 30 mg / 5 mL",
@@ -541,7 +673,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": false,
     "imagen_archivo": "12590.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12590.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12590.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "GASEOVET 80 mg",
@@ -557,7 +693,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "12595-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12595-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12595-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 610.38,
+    "precio_caja": 1156.5
   },
   {
     "nombre": "DICLOFENACO 1%",
@@ -573,7 +713,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": false,
     "imagen_archivo": "12755.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12755.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12755.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": null,
+    "precio_blister": 268.38,
+    "precio_caja": null
   },
   {
     "nombre": "METRONIDAZOL 500 mg",
@@ -589,7 +733,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "12760.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12760.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12760.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 532,
+    "precio_caja": 1512
   },
   {
     "nombre": "LORATADINA 10 mg",
@@ -605,7 +753,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "12800.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12800.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12800.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 190,
+    "precio_caja": 360
   },
   {
     "nombre": "SIMETICONA 80 mg",
@@ -621,7 +773,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "12845.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12845.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12845.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 453.63,
+    "precio_caja": 859.5
   },
   {
     "nombre": "AZITROMICINA 200 mg/5 mL",
@@ -637,7 +793,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": true,
     "imagen_archivo": "12898.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12898.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12898.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "PARACETAMOL 120 mg/5 mL",
@@ -653,7 +813,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "12975.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/12975.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/12975.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CEFACROL IM 1000 1000 mg",
@@ -669,7 +833,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": true,
     "imagen_archivo": "13020.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13020.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13020.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "KETOCONAZOL 200 mg",
@@ -685,7 +853,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": false,
     "imagen_archivo": "13198.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13198.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13198.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 296.88,
+    "precio_caja": 843.75
   },
   {
     "nombre": "MEBENDAZOL 100 mg",
@@ -701,7 +873,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "13201.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13201.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13201.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 560.5,
+    "precio_caja": 1062
   },
   {
     "nombre": "KETOROLACO 10 mg",
@@ -717,7 +893,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": false,
     "imagen_archivo": "13267-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13267-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13267-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 218.5,
+    "precio_caja": 414
   },
   {
     "nombre": "GYNOCANESTEN® 1%",
@@ -733,7 +913,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": false,
     "imagen_archivo": "13672.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13672.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13672.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": null,
+    "precio_blister": 482.13,
+    "precio_caja": null
   },
   {
     "nombre": "IBUPROFENO 100 mg/5 mL",
@@ -749,7 +933,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "13823.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13823.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13823.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "METFORMINA 850 mg",
@@ -765,7 +953,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": true,
     "imagen_archivo": "13902.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13902.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13902.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 403.75,
+    "precio_caja": 765
   },
   {
     "nombre": "CLORFENAMINA MALEATO 4 mg",
@@ -781,7 +973,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": false,
     "imagen_archivo": "13988.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/13988.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/13988.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 61.75,
+    "precio_caja": 175.5
   },
   {
     "nombre": "LEVOFLOXACINO 500 mg",
@@ -797,7 +993,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": true,
     "imagen_archivo": "14128.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14128.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14128.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 325.38,
+    "precio_caja": 616.5
   },
   {
     "nombre": "AMOXICLIN CL 250 250 mg + 62.5 mg/5 mL",
@@ -813,7 +1013,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "14200.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14200.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14200.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "DOXICICLINA HICLATO 100 mg",
@@ -829,7 +1033,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": false,
     "imagen_archivo": "14295-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14295-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14295-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 247,
+    "precio_caja": 702
   },
   {
     "nombre": "DOXICICLINA 100 mg",
@@ -845,7 +1053,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "14295-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14295-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14295-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 510.63,
+    "precio_caja": 967.5
   },
   {
     "nombre": "CETIRIZINA 5 mg/5 mL",
@@ -861,7 +1073,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": false,
     "imagen_archivo": "14565.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14565.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14565.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "ALBENDAZOL 100 mg/5 mL",
@@ -877,7 +1093,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": false,
     "imagen_archivo": "14762.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14762.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14762.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "AMBROXOL 15 mg/5 mL",
@@ -893,7 +1113,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "14763.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14763.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14763.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "METRONIDAZOL 250 mg/5 mL",
@@ -909,7 +1133,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": true,
     "imagen_archivo": "14774.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14774.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14774.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "SALBUTAMOL 2 mg/5 mL",
@@ -925,7 +1153,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": false,
     "imagen_archivo": "14777.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14777.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14777.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "ACIDO FOLICO 0.5 mg",
@@ -941,7 +1173,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "14828.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/14828.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/14828.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 275.5,
+    "precio_caja": 522
   },
   {
     "nombre": "ENALAPRIL 20 mg",
@@ -957,7 +1193,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": true,
     "imagen_archivo": "15019.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/15019.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/15019.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 539.13,
+    "precio_caja": 1021.5
   },
   {
     "nombre": "ENTEROGERMINA 2000 millones 2 millardos/5",
@@ -973,7 +1213,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "15349-frasco.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/15349-frasco.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/15349-frasco.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "OMEPRAZOL 20 mg",
@@ -989,7 +1233,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "15486-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/15486-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/15486-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 460.75,
+    "precio_caja": 873
   },
   {
     "nombre": "CAPTOPRIL 25 mg",
@@ -1005,7 +1253,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "15563.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/15563.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/15563.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 118.75,
+    "precio_caja": 225
   },
   {
     "nombre": "CELECOXIB 200 mg",
@@ -1021,7 +1273,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": false,
     "imagen_archivo": "16690-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/16690-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/16690-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 382.38,
+    "precio_caja": 1086.75
   },
   {
     "nombre": "SUPRACALM 1 g",
@@ -1037,7 +1293,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "16840-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/16840-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/16840-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 40.38,
+    "precio_caja": 76.5
   },
   {
     "nombre": "ATORVASTATINA 10 mg",
@@ -1053,7 +1313,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": true,
     "imagen_archivo": "17249-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/17249-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/17249-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": null,
+    "precio_blister": 304,
+    "precio_caja": null
   },
   {
     "nombre": "CETIRIZINA 10 mg",
@@ -1069,7 +1333,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": false,
     "imagen_archivo": "17387.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/17387.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/17387.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 567.63,
+    "precio_caja": 1613.25
   },
   {
     "nombre": "IBUPROFENO 800 mg",
@@ -1085,7 +1353,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "20235.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/20235.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/20235.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 225.63,
+    "precio_caja": 427.5
   },
   {
     "nombre": "DEXAMETASONA 4 mg",
@@ -1101,7 +1373,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": true,
     "imagen_archivo": "20734-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/20734-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/20734-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 489.25,
+    "precio_caja": 927
   },
   {
     "nombre": "ESOMEPRAZOL 20 mg",
@@ -1117,7 +1393,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": false,
     "imagen_archivo": "20777-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/20777-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/20777-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 147.25,
+    "precio_caja": 418.5
   },
   {
     "nombre": "ESOMEPRAZOL 40 mg",
@@ -1133,7 +1413,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "20778-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/20778-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/20778-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 410.88,
+    "precio_caja": 778.5
   },
   {
     "nombre": "AMOXICILINA + ACIDO CLAVULANICO 500 mg + 125 mg",
@@ -1149,7 +1433,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": true,
     "imagen_archivo": "20811.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/20811.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/20811.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 68.88,
+    "precio_caja": 130.5
   },
   {
     "nombre": "DEXAMETASONA 0.5 mg",
@@ -1165,7 +1453,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "21840.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/21840.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/21840.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 332.5,
+    "precio_caja": 945
   },
   {
     "nombre": "CORTIFLEX 50 mg/5 mL",
@@ -1181,7 +1473,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": true,
     "imagen_archivo": "23055.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/23055.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/23055.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CLOBETASOL 0.05 %",
@@ -1197,7 +1493,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "24462.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/24462.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/24462.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": 20,
+    "precio_blister": null,
+    "precio_caja": 481.5
   },
   {
     "nombre": "TERBINAFINA 250 mg",
@@ -1213,7 +1513,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": true,
     "imagen_archivo": "24985-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/24985-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/24985-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 517.75,
+    "precio_caja": 1471.5
   },
   {
     "nombre": "GEMFIBROZILO 600 mg",
@@ -1229,7 +1533,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "25747.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/25747.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/25747.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 175.75,
+    "precio_caja": 333
   },
   {
     "nombre": "CLINDAMICINA 300 mg",
@@ -1245,7 +1553,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": true,
     "imagen_archivo": "25819.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/25819.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/25819.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 439.38,
+    "precio_caja": 832.5
   },
   {
     "nombre": "LANSOPRAZOL 30 mg",
@@ -1261,7 +1573,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": false,
     "imagen_archivo": "25831.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/25831.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/25831.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 97.38,
+    "precio_caja": 276.75
   },
   {
     "nombre": "CORTIFLEX 0.025 %",
@@ -1277,7 +1593,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": false,
     "imagen_archivo": "26501.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/26501.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/26501.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "ACICLOVIR 800 mg",
@@ -1293,7 +1613,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": false,
     "imagen_archivo": "30916.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/30916.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/30916.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 624.63,
+    "precio_caja": 1183.5
   },
   {
     "nombre": "DOLO TENSODOX 5 mg + 15 mg",
@@ -1309,7 +1633,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": false,
     "imagen_archivo": "32115.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/32115.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/32115.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 282.63,
+    "precio_caja": 803.25
   },
   {
     "nombre": "DOBESILATO CALCICO 500 mg",
@@ -1325,7 +1653,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "33152.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/33152.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/33152.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 546.25,
+    "precio_caja": 1035
   },
   {
     "nombre": "PREDNISONA 20 mg",
@@ -1341,7 +1673,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": true,
     "imagen_archivo": "36033-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/36033-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/36033-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 204.25,
+    "precio_caja": 387
   },
   {
     "nombre": "AZITROMICINA 500 mg",
@@ -1357,7 +1693,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "36084-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/36084-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/36084-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 467.88,
+    "precio_caja": 1329.75
   },
   {
     "nombre": "CLOTRIMAZOL 500 mg",
@@ -1373,7 +1713,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "36637.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/36637.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/36637.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 125.88,
+    "precio_caja": 238.5
   },
   {
     "nombre": "FLUCONAZOL 150 mg",
@@ -1389,7 +1733,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "37534.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/37534.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/37534.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 389.5,
+    "precio_caja": 738
   },
   {
     "nombre": "DICLOFENACO 1%",
@@ -1405,7 +1753,11 @@
     "fecha_vencimiento": "2028-04-28",
     "requiere_receta": false,
     "imagen_archivo": "37596.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/37596.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/37596.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "DAFLON 500 mg",
@@ -1421,7 +1773,11 @@
     "fecha_vencimiento": "2028-05-28",
     "requiere_receta": false,
     "imagen_archivo": "38370-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/38370-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/38370-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 311.13,
+    "precio_caja": 589.5
   },
   {
     "nombre": "AMOXICILINA 500 mg",
@@ -1437,7 +1793,11 @@
     "fecha_vencimiento": "2028-06-28",
     "requiere_receta": true,
     "imagen_archivo": "38530.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/38530.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/38530.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 574.75,
+    "precio_caja": 1089
   },
   {
     "nombre": "AMIKACINA 500 mg/2 mL",
@@ -1453,7 +1813,11 @@
     "fecha_vencimiento": "2028-07-28",
     "requiere_receta": true,
     "imagen_archivo": "41915.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/41915.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/41915.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CLINDAMICINA 600 mg/4 mL",
@@ -1469,7 +1833,11 @@
     "fecha_vencimiento": "2028-08-28",
     "requiere_receta": true,
     "imagen_archivo": "41916-ampolla.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/41916-ampolla.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/41916-ampolla.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "APRONAX 275 mg",
@@ -1485,7 +1853,11 @@
     "fecha_vencimiento": "2028-09-28",
     "requiere_receta": false,
     "imagen_archivo": "43745.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/43745.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/43745.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": 20,
+    "precio_blister": null,
+    "precio_caja": 292.5
   },
   {
     "nombre": "BETAMETASONA 0.05 %",
@@ -1501,7 +1873,11 @@
     "fecha_vencimiento": "2028-10-28",
     "requiere_receta": true,
     "imagen_archivo": "44123.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/44123.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/44123.webp",
+    "unidades_por_blister": null,
+    "unidades_por_caja": null,
+    "precio_blister": null,
+    "precio_caja": null
   },
   {
     "nombre": "CLINDA C 300 mg",
@@ -1517,7 +1893,11 @@
     "fecha_vencimiento": "2028-11-28",
     "requiere_receta": false,
     "imagen_archivo": "45574-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/45574-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/45574-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 76,
+    "precio_caja": 144
   },
   {
     "nombre": "FENAZOPIRIDINA 100 mg",
@@ -1533,7 +1913,11 @@
     "fecha_vencimiento": "2028-12-28",
     "requiere_receta": false,
     "imagen_archivo": "45621.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/45621.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/45621.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 339.63,
+    "precio_caja": 643.5
   },
   {
     "nombre": "LOSARTAN 50 mg",
@@ -1549,7 +1933,11 @@
     "fecha_vencimiento": "2028-01-28",
     "requiere_receta": true,
     "imagen_archivo": "47441-blister.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/47441-blister.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/47441-blister.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 30,
+    "precio_blister": 603.25,
+    "precio_caja": 1714.5
   },
   {
     "nombre": "CARBAMAZEPINA 200 mg",
@@ -1565,7 +1953,11 @@
     "fecha_vencimiento": "2028-02-28",
     "requiere_receta": false,
     "imagen_archivo": "47517.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/47517.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/47517.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 261.25,
+    "precio_caja": 495
   },
   {
     "nombre": "ORFENADRINA CITRATO 100 mg",
@@ -1581,7 +1973,11 @@
     "fecha_vencimiento": "2028-03-28",
     "requiere_receta": false,
     "imagen_archivo": "49265-caja.webp",
-    "imagen_url": "http://localhost:3000/uploads/productos/49265-caja.webp"
+    "imagen_url": "http://localhost:3000/uploads/productos/49265-caja.webp",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 524.88,
+    "precio_caja": 994.5
   },
   {
     "nombre": "Paracetamol 500mg (Caja x 20 tab)",
@@ -1597,6 +1993,10 @@
     "fecha_vencimiento": "2028-12-31",
     "requiere_receta": false,
     "imagen_archivo": "paracetamol-500mg.jpg",
-    "imagen_url": "http://localhost:3000/uploads/productos/paracetamol-500mg.jpg"
+    "imagen_url": "http://localhost:3000/uploads/productos/paracetamol-500mg.jpg",
+    "unidades_por_blister": 10,
+    "unidades_por_caja": 20,
+    "precio_blister": 42.75,
+    "precio_caja": 81
   }
 ]

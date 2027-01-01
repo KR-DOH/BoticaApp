@@ -180,14 +180,21 @@ export default function ReceiptModal({ visible, onClose, sale }) {
               {(sale.detalles || []).map((item, idx) => {
                 const code = item.producto?.codigo_barra || String(item.producto_id);
                 const name = item.producto?.nombre || `Producto #${item.producto_id}`;
+                const unitLabel = item.unidad || 'UNIDAD';
+                const unitPrice = parseFloat(item.precio_unitario || 0);
+                const origPrice = item.precio_original !== null && item.precio_original !== undefined
+                  ? parseFloat(item.precio_original)
+                  : null;
+                const isSpecialPrice = origPrice !== null && unitPrice < origPrice;
                 return (
                   <View key={idx} style={styles.itemBlock}>
                     <Text style={styles.itemName}>
-                      {code} {name} (UNIDAD)
+                      {code} {name} ({unitLabel})
                     </Text>
                     <View style={styles.itemQtyRow}>
                       <Text style={styles.itemQty}>
-                        {item.cantidad} x {parseFloat(item.precio_unitario || 0).toFixed(2)}
+                        {item.cantidad} x {unitPrice.toFixed(2)}
+                        {isSpecialPrice ? ' · Precio especial' : ''}
                       </Text>
                       <Text style={styles.itemSubtotal}>
                         {parseFloat(item.subtotal || 0).toFixed(2)}

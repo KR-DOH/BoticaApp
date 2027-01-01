@@ -72,6 +72,34 @@ const Product = sequelize.define('Product', {
     type: DataTypes.STRING(255),
     allowNull: true,
   },
+  unidades_por_blister: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    validate: {
+      min: { args: [1], msg: 'Las unidades por blíster deben ser al menos 1' },
+    },
+  },
+  unidades_por_caja: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    validate: {
+      min: { args: [1], msg: 'Las unidades por caja deben ser al menos 1' },
+    },
+  },
+  precio_blister: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+    validate: {
+      min: { args: [0], msg: 'El precio por blíster no puede ser negativo' },
+    },
+  },
+  precio_caja: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+    validate: {
+      min: { args: [0], msg: 'El precio por caja no puede ser negativo' },
+    },
+  },
   activo: {
     type: DataTypes.BOOLEAN,
     defaultValue: true,

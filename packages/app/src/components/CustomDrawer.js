@@ -19,6 +19,7 @@ import {
   LogIn,
 } from 'lucide-react-native';
 import { logout } from '../store/slices/authSlice';
+import { setAuthToken } from '../services/api';
 import { COLORS } from '../constants';
 import {
   ADMIN_MENU_GROUPS,
@@ -66,6 +67,7 @@ export default function CustomDrawer({ navigation, state }) {
   const roleInfo = user?.rol ? ROLE_META[user.rol] || ROLE_META.cliente : null;
 
   const handleLogout = () => {
+    setAuthToken(null);
     dispatch(logout());
     navigation.navigate('Login');
   };

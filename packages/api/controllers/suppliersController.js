@@ -1,9 +1,18 @@
 const { Op } = require('sequelize');
 const { Supplier, Product } = require('../models');
 
+const ALLOWED_SUPPLIER_FIELDS = ['nombre', 'ruc', 'contacto', 'telefono', 'email', 'direccion', 'activo'];
+const pickAllowed = (source, allowedKeys) => {
+  const result = {};
+  for (const key of allowedKeys) {
+    if (source[key] !== undefined) result[key] = source[key];
+  }
+  return result;
+};
+
 const getAllSuppliers = async (req, res, next) => {
   try {
-    const { search } = req.query;
+    const { search, page, limit } = req.query;
     const where = { activo: true };
 
     if (search) {
@@ -14,15 +23,30 @@ const getAllSuppliers = async (req, res, next) => {
       ];
     }
 
-    const suppliers = await Supplier.findAll({
+    const queryOptions = {
       where,
       include: [{ model: Product, as: 'productos', attributes: ['id', 'nombre', 'stock', 'precio'] }],
       order: [['nombre', 'ASC']],
-    });
+      distinct: true,
+    };
+
+    const parsedLimit = limit ? Math.min(200, Math.max(1, parseInt(limit, 10) || 12)) : null;
+    const parsedPage = page ? Math.max(1, parseInt(page, 10) || 1) : 1;
+    if (parsedLimit) {
+      queryOptions.limit = parsedLimit;
+      queryOptions.offset = (parsedPage - 1) * parsedLimit;
+    }
+
+    const { count, rows } = await Supplier.findAndCountAll(queryOptions);
+    const effectiveLimit = parsedLimit || count || 1;
 
     res.json({
       success: true,
-      suppliers,
+      total: count,
+      page: parsedPage,
+      limit: parsedLimit || count,
+      totalPages: Math.max(1, Math.ceil(count / effectiveLimit)),
+      suppliers: rows,
     });
   } catch (error) {
     next(error);
@@ -63,21 +87,22 @@ const createSupplier = async (req, res, next) => {
       });
     }
 
-    const existing = await Supplier.findOne({ where: { ruc } });
+    const cleanRuc = String(ruc).trim();
+    const existing = await Supplier.findOne({ where: { ruc: cleanRuc } });
     if (existing) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
         message: 'Ya existe un proveedor registrado con este RUC',
       });
     }
 
     const supplier = await Supplier.create({
-      nombre,
-      ruc,
-      contacto,
-      telefono,
-      email,
-      direccion,
+      nombre: String(nombre).trim(),
+      ruc: cleanRuc,
+      contacto: contacto ? String(contacto).trim() : null,
+      telefono: telefono ? String(telefono).trim() : null,
+      email: email && String(email).trim() ? String(email).trim() : null,
+      direccion: direccion ? String(direccion).trim() : null,
     });
 
     res.status(201).json({
@@ -102,7 +127,11 @@ const updateSupplier = async (req, res, next) => {
       });
     }
 
-    await supplier.update(req.body);
+    const payload = pickAllowed(req.body, ALLOWED_SUPPLIER_FIELDS);
+    if (payload.email !== undefined && String(payload.email).trim() === '') {
+      payload.email = null;
+    }
+    await supplier.update(payload);
 
     res.json({
       success: true,

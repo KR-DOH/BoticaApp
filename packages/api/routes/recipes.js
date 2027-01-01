@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const recipesController = require('../controllers/recipesController');
-const { verifyToken, optionalToken } = require('../middleware/auth');
+const { verifyToken } = require('../middleware/auth');
 const { requireRole } = require('../middleware/roles');
 
 /**
@@ -32,7 +32,7 @@ const { requireRole } = require('../middleware/roles');
  *       200:
  *         description: Lista de recetas
  */
-router.get('/', optionalToken, recipesController.getAllRecipes);
+router.get('/', verifyToken, recipesController.getAllRecipes);
 
 /**
  * @swagger
@@ -50,7 +50,7 @@ router.get('/', optionalToken, recipesController.getAllRecipes);
  *       200:
  *         description: Detalle de la receta
  */
-router.get('/:id', optionalToken, recipesController.getRecipeById);
+router.get('/:id', verifyToken, recipesController.getRecipeById);
 
 /**
  * @swagger
@@ -79,7 +79,7 @@ router.get('/:id', optionalToken, recipesController.getRecipeById);
  *       201:
  *         description: Receta creada
  */
-router.post('/', optionalToken, recipesController.createRecipe);
+router.post('/', verifyToken, recipesController.createRecipe);
 
 /**
  * @swagger
@@ -97,7 +97,7 @@ router.post('/', optionalToken, recipesController.createRecipe);
  *       200:
  *         description: Receta actualizada
  */
-router.put('/:id', optionalToken, recipesController.updateRecipe);
+router.put('/:id', verifyToken, requireRole(['admin', 'farmaceutico']), recipesController.updateRecipe);
 
 /**
  * @swagger
@@ -115,7 +115,7 @@ router.put('/:id', optionalToken, recipesController.updateRecipe);
  *       200:
  *         description: Receta atendida
  */
-router.patch('/:id/dispense', optionalToken, recipesController.dispenseRecipe);
+router.patch('/:id/dispense', verifyToken, requireRole(['admin', 'farmaceutico']), recipesController.dispenseRecipe);
 
 /**
  * @swagger
@@ -133,6 +133,6 @@ router.patch('/:id/dispense', optionalToken, recipesController.dispenseRecipe);
  *       200:
  *         description: Receta eliminada
  */
-router.delete('/:id', optionalToken, recipesController.deleteRecipe);
+router.delete('/:id', verifyToken, requireRole(['admin', 'farmaceutico']), recipesController.deleteRecipe);
 
 module.exports = router;

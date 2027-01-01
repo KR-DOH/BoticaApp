@@ -6,16 +6,30 @@ const register = async (req, res, next) => {
   try {
     const { nombre, email, password, telefono, direccion } = req.body;
 
-    if (!nombre || !email || !password) {
+    const cleanName = typeof nombre === 'string' ? nombre.trim() : '';
+    const cleanEmail = typeof email === 'string' ? email.toLowerCase().trim() : '';
+    if (!cleanName || !cleanEmail || typeof password !== 'string' || !password) {
       return res.status(400).json({
         success: false,
         message: 'Nombre, email y contraseña son obligatorios',
       });
     }
-
-    const existingUser = await User.findOne({ where: { email: email.toLowerCase().trim() } });
-    if (existingUser) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({
+        success: false,
+        message: 'Ingrese un correo electrónico válido',
+      });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'La contraseña debe tener al menos 6 caracteres',
+      });
+    }
+
+    const existingUser = await User.findOne({ where: { email: cleanEmail } });
+    if (existingUser) {
+      return res.status(409).json({
         success: false,
         message: 'Ya existe un usuario registrado con este correo electrónico',
       });
@@ -24,12 +38,12 @@ const register = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     // Always assign lowest-privilege role on public registration
     const user = await User.create({
-      nombre: String(nombre).trim(),
-      email: email.toLowerCase().trim(),
+      nombre: cleanName,
+      email: cleanEmail,
       contraseña_hash: hashedPassword,
       rol: 'cliente',
-      telefono,
-      direccion,
+      telefono: telefono ? String(telefono).trim() : null,
+      direccion: direccion ? String(direccion).trim() : null,
     });
 
     const secret = process.env.JWT_SECRET;
@@ -147,11 +161,17 @@ const updateProfile = async (req, res, next) => {
     const { nombre, telefono, direccion, currentPassword, newPassword } = req.body;
     const user = await User.findByPk(req.user.id);
 
-    if (nombre) user.nombre = nombre;
-    if (telefono !== undefined) user.telefono = telefono;
-    if (direccion !== undefined) user.direccion = direccion;
+    if (nombre !== undefined && String(nombre).trim()) user.nombre = String(nombre).trim();
+    if (telefono !== undefined) user.telefono = telefono ? String(telefono).trim() : null;
+    if (direccion !== undefined) user.direccion = direccion ? String(direccion).trim() : null;
 
     if (newPassword) {
+      if (typeof newPassword !== 'string' || newPassword.length < 6) {
+        return res.status(400).json({
+          success: false,
+          message: 'La nueva contraseña debe tener al menos 6 caracteres',
+        });
+      }
       if (!currentPassword) {
         return res.status(400).json({
           success: false,

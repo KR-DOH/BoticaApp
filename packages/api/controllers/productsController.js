@@ -15,6 +15,10 @@ const ALLOWED_PRODUCT_FIELDS = [
   'fecha_vencimiento',
   'requiere_receta',
   'imagen_url',
+  'unidades_por_blister',
+  'unidades_por_caja',
+  'precio_blister',
+  'precio_caja',
   'activo',
 ];
 

@@ -21,7 +21,7 @@ const { requireRole } = require('../middleware/roles');
  *       200:
  *         description: Lista de proveedores
  */
-router.get('/', verifyToken, suppliersController.getAllSuppliers);
+router.get('/', verifyToken, requireRole(['admin', 'farmaceutico']), suppliersController.getAllSuppliers);
 
 /**
  * @swagger
@@ -39,7 +39,7 @@ router.get('/', verifyToken, suppliersController.getAllSuppliers);
  *       200:
  *         description: Detalle del proveedor
  */
-router.get('/:id', verifyToken, suppliersController.getSupplierById);
+router.get('/:id', verifyToken, requireRole(['admin', 'farmaceutico']), suppliersController.getSupplierById);
 
 /**
  * @swagger

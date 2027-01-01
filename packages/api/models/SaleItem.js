@@ -22,6 +22,29 @@ const SaleItem = sequelize.define('SaleItem', {
       min: { args: [1], msg: 'La cantidad debe ser al menos 1' },
     },
   },
+  unidad: {
+    type: DataTypes.STRING(15),
+    allowNull: false,
+    defaultValue: 'UNIDAD',
+    validate: {
+      isIn: {
+        args: [['UNIDAD', 'BLISTER', 'CAJA']],
+        msg: 'Unidad de venta no válida',
+      },
+    },
+  },
+  factor: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+    defaultValue: 1,
+    validate: {
+      min: { args: [1], msg: 'El factor de conversión debe ser al menos 1' },
+    },
+  },
+  precio_original: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  },
   precio_unitario: {
     type: DataTypes.DECIMAL(10, 2),
     allowNull: false,
