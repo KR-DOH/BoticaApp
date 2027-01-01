@@ -10,9 +10,23 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
-import { TextInput, Button, Card, IconButton, Divider, Searchbar } from 'react-native-paper';
+import { TextInput, Button, Divider, Searchbar } from 'react-native-paper';
 import { useSelector, useDispatch } from 'react-redux';
+import {
+  ShoppingCart,
+  CirclePlus,
+  Plus,
+  Minus,
+  Trash,
+  FileText,
+  Receipt,
+  Banknote,
+  CreditCard,
+  Smartphone,
+  ArrowLeftRight,
+} from 'lucide-react-native';
 import {
   addItem,
   removeItem,
@@ -30,11 +44,24 @@ import EmptyState from '../components/EmptyState';
 import { salesService, productsService } from '../services/api';
 import { COLORS } from '../constants';
 
-const PAYMENT_METHODS = ['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'];
-const RECEIPT_TYPES = ['Boleta', 'Factura', 'Nota de Venta'];
+const PAYMENT_METHODS = [
+  { key: 'Efectivo', Icon: Banknote },
+  { key: 'Tarjeta', Icon: CreditCard },
+  { key: 'Yape', Icon: Smartphone },
+  { key: 'Plin', Icon: Smartphone },
+  { key: 'Transferencia', Icon: ArrowLeftRight },
+];
+
+const RECEIPT_TYPES = [
+  { key: 'Boleta', series: 'B001', submitLabel: 'Completar Venta y Emitir Boleta' },
+  { key: 'Factura', series: 'F001', submitLabel: 'Completar Venta y Emitir Factura' },
+  { key: 'Nota de Venta', series: 'NV01', submitLabel: 'Emitir Nota de Venta' },
+];
 
 export default function SalesScreen({ navigation }) {
   const [activeTab, setActiveTab] = useState('pos'); // 'pos' or 'history'
+  const { width } = useWindowDimensions();
+  const isWide = width >= 960;
 
   // POS State from Redux
   const cart = useSelector((state) => state.cart);
@@ -158,38 +185,380 @@ export default function SalesScreen({ navigation }) {
     }
   };
 
+  const activeReceiptMeta =
+    RECEIPT_TYPES.find((r) => r.key === cart.receiptType) || RECEIPT_TYPES[0];
+
+  const estimatedChange =
+    parseFloat(cart.amountReceived) >= cart.total
+      ? (parseFloat(cart.amountReceived) - cart.total).toFixed(2)
+      : '0.00';
+
+  const leftColumn = (
+    <View style={isWide ? styles.leftColWide : styles.fullCol}>
+      {/* Quick Add Search */}
+      <View style={styles.posSearchContainer}>
+        <Searchbar
+          placeholder="Buscar medicamento para añadir..."
+          value={catalogSearch}
+          onChangeText={setCatalogSearch}
+          style={styles.posSearchBar}
+          inputStyle={styles.searchInput}
+          iconColor={COLORS.primary}
+        />
+
+        {catalogSearch.length > 0 && (
+          <View style={styles.catalogDropdown}>
+            {catalogProducts.length === 0 ? (
+              <View style={styles.catalogEmpty}>
+                <Text style={styles.catalogEmptyText}>
+                  No se encontraron medicamentos con "{catalogSearch}".
+                </Text>
+              </View>
+            ) : (
+              <ScrollView style={styles.catalogList} nestedScrollEnabled>
+                {catalogProducts.map((p) => (
+                  <TouchableOpacity
+                    key={p.id}
+                    style={styles.catalogItem}
+                    onPress={() => {
+                      dispatch(addItem(p));
+                      setCatalogSearch('');
+                    }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Agregar ${p.nombre}`}
+                  >
+                    <View style={styles.flex1}>
+                      <Text style={styles.catalogItemName}>{p.nombre}</Text>
+                      <Text style={[styles.catalogItemStock, styles.tabular]}>
+                        Stock: {p.stock}  |  S/ {parseFloat(p.precio).toFixed(2)}
+                      </Text>
+                    </View>
+                    <View style={styles.addBtnCircle}>
+                      <CirclePlus size={22} color={COLORS.primary} strokeWidth={2} />
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+        )}
+      </View>
+
+      {/* Cart Items Card */}
+      <View style={styles.panelCard}>
+        <View style={styles.cartHeader}>
+          <View style={styles.cartTitleRow}>
+            <Text style={styles.cartTitle}>Detalle de la venta</Text>
+            {cart.items.length > 0 && (
+              <View style={styles.countPill}>
+                <Text style={[styles.countPillText, styles.tabular]}>
+                  {cart.items.reduce((acc, i) => acc + i.quantity, 0)} u.
+                </Text>
+              </View>
+            )}
+          </View>
+          {cart.items.length > 0 && (
+            <TouchableOpacity
+              onPress={() => dispatch(clearCart())}
+              style={styles.clearCartBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Vaciar carrito"
+            >
+              <Text style={styles.clearCartText}>Vaciar carrito</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {cart.items.length === 0 ? (
+          <View style={styles.emptyCartBox}>
+            <View style={styles.emptyIconCircle}>
+              <ShoppingCart size={28} color={COLORS.textSecondary} strokeWidth={1.75} />
+            </View>
+            <Text style={styles.emptyCartText}>No hay productos en la caja</Text>
+            <Text style={styles.emptyCartSub}>
+              Busque un medicamento arriba para añadirlo a la venta.
+            </Text>
+          </View>
+        ) : (
+          <View>
+            {cart.items.map((item, idx) => (
+              <View
+                key={item.product.id}
+                style={[styles.cartRow, idx === cart.items.length - 1 && styles.cartRowLast]}
+              >
+                <View style={styles.itemInfo}>
+                  <Text style={styles.itemName} numberOfLines={2}>
+                    {item.product.nombre}
+                  </Text>
+                  <Text style={[styles.itemUnit, styles.tabular]}>
+                    S/ {parseFloat(item.unitPrice).toFixed(2)} c/u  ·  Stock: {item.product.stock}
+                  </Text>
+                </View>
+
+                <View style={styles.cartRowControls}>
+                  <View style={styles.stepperContainer}>
+                    <TouchableOpacity
+                      style={styles.stepperBtn}
+                      onPress={() =>
+                        dispatch(
+                          updateQuantity({
+                            productId: item.product.id,
+                            quantity: item.quantity - 1,
+                          })
+                        )
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={`Disminuir cantidad de ${item.product.nombre}`}
+                    >
+                      <Minus size={16} color={COLORS.dark} strokeWidth={2.2} />
+                    </TouchableOpacity>
+                    <Text style={[styles.stepperQty, styles.tabular]}>{item.quantity}</Text>
+                    <TouchableOpacity
+                      style={[
+                        styles.stepperBtn,
+                        item.quantity >= item.product.stock && styles.stepperBtnDisabled,
+                      ]}
+                      disabled={item.quantity >= item.product.stock}
+                      onPress={() =>
+                        dispatch(
+                          updateQuantity({
+                            productId: item.product.id,
+                            quantity: item.quantity + 1,
+                          })
+                        )
+                      }
+                      accessibilityRole="button"
+                      accessibilityLabel={`Aumentar cantidad de ${item.product.nombre}`}
+                    >
+                      <Plus
+                        size={16}
+                        color={item.quantity >= item.product.stock ? COLORS.textMuted : COLORS.dark}
+                        strokeWidth={2.2}
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <Text style={[styles.itemLineTotal, styles.tabular]}>
+                    S/ {parseFloat(item.subtotal).toFixed(2)}
+                  </Text>
+
+                  <TouchableOpacity
+                    style={styles.deleteBtn}
+                    onPress={() => dispatch(removeItem(item.product.id))}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Eliminar ${item.product.nombre}`}
+                  >
+                    <Trash size={17} color={COLORS.error} strokeWidth={2} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+    </View>
+  );
+
+  const rightColumn = (
+    <View style={isWide ? styles.rightColWide : styles.fullCol}>
+      {/* SUNAT Receipt Type, Customer & Payment Card */}
+      <View style={styles.panelCard}>
+        <Text style={styles.sectionHeading}>Comprobante SUNAT</Text>
+        <View style={styles.receiptTypeGrid}>
+          {RECEIPT_TYPES.map((type) => {
+            const isSelected = cart.receiptType === type.key;
+            return (
+              <TouchableOpacity
+                key={type.key}
+                style={[styles.receiptChip, isSelected && styles.receiptChipActive]}
+                onPress={() => dispatch(setReceiptType(type.key))}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected }}
+              >
+                <Text
+                  style={[styles.receiptSeries, isSelected && styles.receiptSeriesActive]}
+                >
+                  {type.series}
+                </Text>
+                <Text
+                  style={[styles.receiptChipText, isSelected && styles.receiptChipTextActive]}
+                  numberOfLines={1}
+                >
+                  {type.key}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <Text style={styles.sectionHeading}>Datos del cliente</Text>
+        <View style={styles.formRow}>
+          <TextInput
+            label={cart.receiptType === 'Factura' ? 'Razón Social *' : 'Nombre del Cliente'}
+            value={cart.customerName}
+            onChangeText={(val) => dispatch(setCustomer({ name: val }))}
+            mode="outlined"
+            outlineColor={COLORS.cardBorder}
+            activeOutlineColor={COLORS.primary}
+            style={[styles.input, styles.formField]}
+          />
+          <TextInput
+            label={cart.receiptType === 'Factura' ? 'RUC (11 dígitos) *' : 'DNI / RUC'}
+            value={cart.customerDocument}
+            onChangeText={(val) => dispatch(setCustomer({ document: val }))}
+            mode="outlined"
+            outlineColor={COLORS.cardBorder}
+            activeOutlineColor={COLORS.primary}
+            keyboardType="numeric"
+            maxLength={11}
+            style={[styles.input, styles.docField]}
+          />
+        </View>
+
+        <Text style={styles.sectionHeading}>Método de pago</Text>
+        <View style={styles.paymentWrap}>
+          {PAYMENT_METHODS.map(({ key, Icon }) => {
+            const isSelected = cart.paymentMethod === key;
+            return (
+              <TouchableOpacity
+                key={key}
+                style={[styles.paymentChip, isSelected && styles.paymentChipActive]}
+                onPress={() => dispatch(setPaymentMethod(key))}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: isSelected }}
+              >
+                <Icon
+                  size={15}
+                  color={isSelected ? COLORS.surface : COLORS.textSecondary}
+                  strokeWidth={2}
+                />
+                <Text style={[styles.paymentChipText, isSelected && styles.paymentChipTextActive]}>
+                  {key}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
+        <View style={styles.formRow}>
+          <TextInput
+            label="Monto recibido (S/)"
+            value={String(cart.amountReceived || '')}
+            onChangeText={(val) => dispatch(setAmountReceived(val))}
+            keyboardType="numeric"
+            mode="outlined"
+            outlineColor={COLORS.cardBorder}
+            activeOutlineColor={COLORS.primary}
+            placeholder={cart.total.toFixed(2)}
+            style={[styles.input, styles.halfInput]}
+          />
+          <TextInput
+            label="Vuelto estimado (S/)"
+            value={estimatedChange}
+            mode="outlined"
+            outlineColor={COLORS.cardBorder}
+            editable={false}
+            style={[styles.input, styles.halfInput, styles.readOnlyInput]}
+          />
+        </View>
+
+        <TextInput
+          label="Descuento especial (S/)"
+          value={String(cart.discount || '')}
+          onChangeText={(val) => dispatch(setDiscount(val))}
+          keyboardType="numeric"
+          mode="outlined"
+          outlineColor={COLORS.cardBorder}
+          activeOutlineColor={COLORS.primary}
+          style={styles.input}
+          placeholder="0.00"
+        />
+      </View>
+
+      {/* Totals & Submit Card */}
+      <View style={styles.summaryCard}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Subtotal (Op. gravada)</Text>
+          <Text style={[styles.summaryValue, styles.tabular]}>S/ {cart.subtotal.toFixed(2)}</Text>
+        </View>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>IGV (18%)</Text>
+          <Text style={[styles.summaryValue, styles.tabular]}>S/ {cart.igv.toFixed(2)}</Text>
+        </View>
+        {cart.discount > 0 && (
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>Descuento</Text>
+            <Text style={[styles.summaryValue, styles.tabular, { color: COLORS.error }]}>
+              - S/ {parseFloat(cart.discount).toFixed(2)}
+            </Text>
+          </View>
+        )}
+        <Divider style={styles.summaryDivider} />
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Total a cobrar</Text>
+          <Text style={[styles.totalValue, styles.tabular]}>S/ {cart.total.toFixed(2)}</Text>
+        </View>
+
+        <Button
+          mode="contained"
+          onPress={handleProcessSale}
+          loading={posLoading}
+          disabled={posLoading || cart.items.length === 0}
+          buttonColor={COLORS.primary}
+          style={styles.processBtn}
+          contentStyle={styles.processBtnContent}
+          labelStyle={styles.processBtnLabel}
+        >
+          {posLoading ? 'Procesando venta...' : activeReceiptMeta.submitLabel}
+        </Button>
+      </View>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
       {/* Top Tab Bar */}
       <View style={styles.tabBar}>
-        <TouchableOpacity
-          style={[styles.tabBtn, activeTab === 'pos' && styles.tabBtnActive]}
-          onPress={() => setActiveTab('pos')}
-          accessibilityRole="tab"
-          accessibilityLabel="Nueva Venta POS"
-          accessibilityState={{ selected: activeTab === 'pos' }}
-        >
-          <Text style={[styles.tabText, activeTab === 'pos' && styles.tabTextActive]}>
-            Nueva Venta (POS)
-          </Text>
-          {cart.items.length > 0 && (
-            <View style={styles.cartCountBadge}>
-              <Text style={styles.cartCountText}>{cart.items.length}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
+        <View style={[styles.tabBarInner, isWide && styles.maxWidthContainer]}>
+          <TouchableOpacity
+            style={[styles.tabBtn, activeTab === 'pos' && styles.tabBtnActive]}
+            onPress={() => setActiveTab('pos')}
+            accessibilityRole="tab"
+            accessibilityLabel="Nueva Venta POS"
+            accessibilityState={{ selected: activeTab === 'pos' }}
+          >
+            <Receipt
+              size={16}
+              color={activeTab === 'pos' ? COLORS.primary : COLORS.textSecondary}
+              strokeWidth={2}
+            />
+            <Text style={[styles.tabText, activeTab === 'pos' && styles.tabTextActive]}>
+              Nueva Venta (POS)
+            </Text>
+            {cart.items.length > 0 && (
+              <View style={styles.cartCountBadge}>
+                <Text style={[styles.cartCountText, styles.tabular]}>{cart.items.length}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.tabBtn, activeTab === 'history' && styles.tabBtnActive]}
-          onPress={() => setActiveTab('history')}
-          accessibilityRole="tab"
-          accessibilityLabel="Historial de Ventas"
-          accessibilityState={{ selected: activeTab === 'history' }}
-        >
-          <Text style={[styles.tabText, activeTab === 'history' && styles.tabTextActive]}>
-            Historial de Ventas
-          </Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tabBtn, activeTab === 'history' && styles.tabBtnActive]}
+            onPress={() => setActiveTab('history')}
+            accessibilityRole="tab"
+            accessibilityLabel="Historial de Ventas"
+            accessibilityState={{ selected: activeTab === 'history' }}
+          >
+            <FileText
+              size={16}
+              color={activeTab === 'history' ? COLORS.primary : COLORS.textSecondary}
+              strokeWidth={2}
+            />
+            <Text style={[styles.tabText, activeTab === 'history' && styles.tabTextActive]}>
+              Historial de Ventas
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* POS TAB */}
@@ -200,291 +569,44 @@ export default function SalesScreen({ navigation }) {
         >
           <ScrollView
             style={styles.posScroll}
+            contentContainerStyle={styles.posScrollContent}
             showsVerticalScrollIndicator={false}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />
+            }
           >
-            {/* Quick Add Search */}
-            <View style={styles.posSearchContainer}>
-              <Searchbar
-                placeholder="Buscar medicamento para añadir..."
-                value={catalogSearch}
-                onChangeText={setCatalogSearch}
-                style={styles.posSearchBar}
-                inputStyle={styles.searchInput}
-                iconColor={COLORS.primary}
-              />
-
-              {catalogSearch.length > 0 && (
-                <View style={styles.catalogDropdown}>
-                  {catalogProducts.map((p) => (
-                    <TouchableOpacity
-                      key={p.id}
-                      style={styles.catalogItem}
-                      onPress={() => {
-                        dispatch(addItem(p));
-                        setCatalogSearch('');
-                      }}
-                    >
-                      <View style={styles.flex1}>
-                        <Text style={styles.catalogItemName}>{p.nombre}</Text>
-                        <Text style={styles.catalogItemStock}>
-                          Stock: {p.stock} | S/. {parseFloat(p.precio).toFixed(2)}
-                        </Text>
-                      </View>
-                      <IconButton
-                        icon="plus-circle"
-                        size={24}
-                        iconColor={COLORS.primary}
-                        accessibilityLabel={`Agregar ${p.nombre}`}
-                      />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
+            <View style={[isWide ? styles.twoColGrid : styles.singleCol, isWide && styles.maxWidthContainer]}>
+              {leftColumn}
+              {rightColumn}
             </View>
-
-            {/* Cart Items List */}
-            <Card style={styles.cartCard}>
-              <Card.Content style={styles.cartContent}>
-                <View style={styles.cartHeader}>
-                  <Text style={styles.cartTitle}>Detalle de la Venta</Text>
-                  {cart.items.length > 0 && (
-                    <TouchableOpacity onPress={() => dispatch(clearCart())}>
-                      <Text style={styles.clearCartText}>Vaciar Carrito</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                {cart.items.length === 0 ? (
-                  <View style={styles.emptyCartBox}>
-                    <IconButton icon="cart-outline" size={40} iconColor={COLORS.textSecondary} />
-                    <Text style={styles.emptyCartText}>No hay productos en la caja.</Text>
-                    <Text style={styles.emptyCartSub}>
-                      Busque arriba o vaya al catálogo para agregar medicamentos.
-                    </Text>
-                  </View>
-                ) : (
-                  cart.items.map((item) => (
-                    <View key={item.product.id} style={styles.cartRow}>
-                      <View style={styles.itemInfo}>
-                        <Text style={styles.itemName} numberOfLines={2}>
-                          {item.product.nombre}
-                        </Text>
-                        <Text style={styles.itemUnit}>
-                          S/. {parseFloat(item.unitPrice).toFixed(2)} c/u
-                        </Text>
-                      </View>
-
-                      {/* Quantity Stepper */}
-                      <View style={styles.stepperContainer}>
-                        <IconButton
-                          icon="minus"
-                          size={16}
-                          onPress={() =>
-                            dispatch(
-                              updateQuantity({
-                                productId: item.product.id,
-                                quantity: item.quantity - 1,
-                              })
-                            )
-                          }
-                          style={styles.stepperBtn}
-                        />
-                        <Text style={styles.stepperQty}>{item.quantity}</Text>
-                        <IconButton
-                          icon="plus"
-                          size={16}
-                          onPress={() =>
-                            dispatch(
-                              updateQuantity({
-                                productId: item.product.id,
-                                quantity: item.quantity + 1,
-                              })
-                            )
-                          }
-                          style={styles.stepperBtn}
-                          disabled={item.quantity >= item.product.stock}
-                        />
-                      </View>
-
-                      <Text style={styles.itemLineTotal}>
-                        S/. {parseFloat(item.subtotal).toFixed(2)}
-                      </Text>
-
-                      <IconButton
-                        icon="delete-outline"
-                        size={18}
-                        iconColor={COLORS.error}
-                        onPress={() => dispatch(removeItem(item.product.id))}
-                        style={styles.deleteBtn}
-                      />
-                    </View>
-                  ))
-                )}
-              </Card.Content>
-            </Card>
-
-            {/* Customer & Payment Setup */}
-            <Card style={styles.cartCard}>
-              <Card.Content>
-                <Text style={styles.sectionHeading}>Tipo de Comprobante (SUNAT)</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.paymentScroll}>
-                  {RECEIPT_TYPES.map((type) => {
-                    const isSelected = cart.receiptType === type;
-                    return (
-                      <TouchableOpacity
-                        key={type}
-                        style={[styles.paymentChip, isSelected && styles.paymentChipActive]}
-                        onPress={() => dispatch(setReceiptType(type))}
-                        accessibilityRole="radio"
-                        accessibilityState={{ selected: isSelected }}
-                      >
-                        <Text style={[styles.paymentChipText, isSelected && styles.paymentChipTextActive]}>
-                          {type}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-
-                <Text style={styles.sectionHeading}>Datos del Cliente</Text>
-                <View style={styles.formRow}>
-                  <TextInput
-                    label={cart.receiptType === 'Factura' ? 'Razón Social *' : 'Nombre del Cliente'}
-                    value={cart.customerName}
-                    onChangeText={(val) => dispatch(setCustomer({ name: val }))}
-                    mode="outlined"
-                    style={[styles.input, styles.halfInput]}
-                  />
-                  <TextInput
-                    label={cart.receiptType === 'Factura' ? 'RUC (11 dígitos) *' : 'DNI / RUC'}
-                    value={cart.customerDocument}
-                    onChangeText={(val) => dispatch(setCustomer({ document: val }))}
-                    mode="outlined"
-                    keyboardType="numeric"
-                    maxLength={11}
-                    style={[styles.input, styles.halfInput]}
-                  />
-                </View>
-
-                <View style={styles.formRow}>
-                  <TextInput
-                    label="Monto Recibido (S/)"
-                    value={String(cart.amountReceived || '')}
-                    onChangeText={(val) => dispatch(setAmountReceived(val))}
-                    keyboardType="numeric"
-                    mode="outlined"
-                    placeholder={cart.total.toFixed(2)}
-                    style={[styles.input, styles.halfInput]}
-                  />
-                  <TextInput
-                    label="Vuelto Estimado (S/)"
-                    value={
-                      parseFloat(cart.amountReceived) >= cart.total
-                        ? (parseFloat(cart.amountReceived) - cart.total).toFixed(2)
-                        : '0.00'
-                    }
-                    mode="outlined"
-                    editable={false}
-                    style={[styles.input, styles.halfInput]}
-                  />
-                </View>
-
-                <Text style={styles.sectionHeading}>Método de Pago</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.paymentScroll}>
-                  {PAYMENT_METHODS.map((method) => {
-                    const isSelected = cart.paymentMethod === method;
-                    return (
-                      <TouchableOpacity
-                        key={method}
-                        style={[styles.paymentChip, isSelected && styles.paymentChipActive]}
-                        onPress={() => dispatch(setPaymentMethod(method))}
-                      >
-                        <Text style={[styles.paymentChipText, isSelected && styles.paymentChipTextActive]}>
-                          {method}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-
-                <TextInput
-                  label="Descuento Especial (S/.)"
-                  value={String(cart.discount || '')}
-                  onChangeText={(val) => dispatch(setDiscount(val))}
-                  keyboardType="numeric"
-                  mode="outlined"
-                  style={styles.input}
-                  placeholder="0.00"
-                />
-              </Card.Content>
-            </Card>
-
-            {/* Order Totals Summary */}
-            <Card style={styles.summaryCard}>
-              <Card.Content>
-                <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Subtotal:</Text>
-                  <Text style={styles.summaryValue}>S/. {cart.subtotal.toFixed(2)}</Text>
-                </View>
-                <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>I.G.V. (18%):</Text>
-                  <Text style={styles.summaryValue}>S/. {cart.igv.toFixed(2)}</Text>
-                </View>
-                {cart.discount > 0 && (
-                  <View style={styles.summaryRow}>
-                    <Text style={styles.summaryLabel}>Descuento:</Text>
-                    <Text style={[styles.summaryValue, { color: COLORS.error }]}>
-                      - S/. {parseFloat(cart.discount).toFixed(2)}
-                    </Text>
-                  </View>
-                )}
-                <Divider style={styles.summaryDivider} />
-                <View style={[styles.summaryRow, styles.totalRow]}>
-                  <Text style={styles.totalLabel}>TOTAL A COBRAR:</Text>
-                  <Text style={styles.totalValue}>S/. {cart.total.toFixed(2)}</Text>
-                </View>
-
-                <Button
-                  mode="contained"
-                  onPress={handleProcessSale}
-                  loading={posLoading}
-                  disabled={posLoading || cart.items.length === 0}
-                  buttonColor={COLORS.primary}
-                  style={styles.processBtn}
-                  contentStyle={styles.processBtnContent}
-                  labelStyle={styles.processBtnLabel}
-                >
-                  {posLoading ? 'Procesando...' : 'Completar Venta y Emitir Boleta'}
-                </Button>
-              </Card.Content>
-            </Card>
-
-            <View style={styles.bottomSpacer} />
           </ScrollView>
         </KeyboardAvoidingView>
       ) : (
         /* HISTORY TAB */
         <View style={styles.flex1}>
           <View style={styles.historySearchBox}>
-            <Searchbar
-              placeholder="Buscar por cliente o comprobante..."
-              value={historySearch}
-              onChangeText={setHistorySearch}
-              style={styles.historySearchBar}
-              inputStyle={styles.searchInput}
-              iconColor={COLORS.primary}
-            />
+            <View style={styles.historySearchInner}>
+              <Searchbar
+                placeholder="Buscar por cliente o comprobante..."
+                value={historySearch}
+                onChangeText={setHistorySearch}
+                style={styles.historySearchBar}
+                inputStyle={styles.searchInput}
+                iconColor={COLORS.primary}
+              />
+            </View>
           </View>
 
           <FlatList
             data={salesHistory}
             keyExtractor={(item) => String(item.id)}
             renderItem={({ item }) => (
-              <SaleCard
-                sale={item}
-                onViewReceipt={(s) => setSelectedReceipt(s)}
-              />
+              <View style={styles.historyCardWrap}>
+                <SaleCard
+                  sale={item}
+                  onViewReceipt={(s) => setSelectedReceipt(s)}
+                />
+              </View>
             )}
             refreshControl={
               <RefreshControl
@@ -522,31 +644,46 @@ export default function SalesScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
   },
   flex1: {
     flex: 1,
   },
+  maxWidthContainer: {
+    width: '100%',
+    maxWidth: 1320,
+    alignSelf: 'center',
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
+  },
   tabBar: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.surface,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
+  },
+  tabBarInner: {
+    flexDirection: 'row',
+    gap: 10,
   },
   tabBtn: {
     flex: 1,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
-    marginHorizontal: 4,
-    backgroundColor: '#F1F5F9',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   tabBtnActive: {
     backgroundColor: COLORS.primaryLight,
+    borderColor: COLORS.border,
   },
   tabText: {
     fontSize: 13,
@@ -558,68 +695,113 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   cartCountBadge: {
-    backgroundColor: COLORS.accent,
-    borderRadius: 10,
+    backgroundColor: COLORS.primary,
+    borderRadius: 999,
+    minWidth: 20,
+    height: 20,
     paddingHorizontal: 6,
-    paddingVertical: 1,
-    marginLeft: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cartCountText: {
-    color: '#FFFFFF',
-    fontSize: 10,
+    color: COLORS.surface,
+    fontSize: 11,
     fontWeight: '800',
   },
   posScroll: {
     flex: 1,
+  },
+  posScrollContent: {
     padding: 14,
+    paddingBottom: 36,
+  },
+  twoColGrid: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 16,
+  },
+  singleCol: {
+    gap: 12,
+  },
+  leftColWide: {
+    flex: 1.35,
+    minWidth: 0,
+    gap: 12,
+  },
+  rightColWide: {
+    flex: 0.95,
+    minWidth: 340,
+    gap: 12,
+  },
+  fullCol: {
+    width: '100%',
+    gap: 12,
   },
   posSearchContainer: {
-    marginBottom: 12,
+    zIndex: 10,
   },
   posSearchBar: {
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    elevation: 2,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    elevation: 0,
   },
   searchInput: {
-    fontSize: 13,
+    fontSize: 14,
+    color: COLORS.dark,
   },
   catalogDropdown: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
     borderRadius: 12,
     marginTop: 6,
-    padding: 8,
-    elevation: 4,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
-    maxHeight: 200,
+    borderColor: COLORS.cardBorder,
+    maxHeight: 260,
+    overflow: 'hidden',
+  },
+  catalogList: {
+    maxHeight: 260,
+  },
+  catalogEmpty: {
+    padding: 16,
+    alignItems: 'center',
+  },
+  catalogEmptyText: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
   },
   catalogItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    minHeight: 54,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F8FAFC',
+    borderBottomColor: COLORS.lightGray,
   },
   catalogItemName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
     color: COLORS.text,
   },
   catalogItemStock: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
   },
-  cartCard: {
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    marginBottom: 12,
-    elevation: 2,
+  addBtnCircle: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cartContent: {
-    padding: 14,
+  panelCard: {
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    padding: 16,
   },
   cartHeader: {
     flexDirection: 'row',
@@ -627,10 +809,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
+  cartTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   cartTitle: {
     fontSize: 16,
     fontWeight: '800',
     color: COLORS.text,
+  },
+  countPill: {
+    backgroundColor: COLORS.primaryLight,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  countPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.primary,
+  },
+  clearCartBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 8,
   },
   clearCartText: {
     fontSize: 12,
@@ -639,15 +842,25 @@ const styles = StyleSheet.create({
   },
   emptyCartBox: {
     alignItems: 'center',
-    paddingVertical: 20,
+    paddingVertical: 32,
+    paddingHorizontal: 16,
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+    backgroundColor: COLORS.lightGray,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
   },
   emptyCartText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.text,
   },
   emptyCartSub: {
-    fontSize: 12,
+    fontSize: 13,
     color: COLORS.textSecondary,
     marginTop: 4,
     textAlign: 'center',
@@ -655,106 +868,183 @@ const styles = StyleSheet.create({
   cartRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: COLORS.lightGray,
+  },
+  cartRowLast: {
+    borderBottomWidth: 0,
+    paddingBottom: 2,
   },
   itemInfo: {
-    flex: 2,
+    flex: 1,
+    minWidth: 140,
   },
   itemName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-    color: COLORS.text,
+    color: COLORS.dark,
   },
   itemUnit: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
+  },
+  cartRowControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   stepperContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
-    paddingHorizontal: 2,
+    backgroundColor: COLORS.lightGray,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
   },
   stepperBtn: {
-    margin: 0,
-    width: 24,
-    height: 24,
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepperBtnDisabled: {
+    opacity: 0.45,
   },
   stepperQty: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    color: COLORS.text,
-    paddingHorizontal: 6,
+    color: COLORS.dark,
+    minWidth: 26,
+    textAlign: 'center',
   },
   itemLineTotal: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
     color: COLORS.primary,
-    marginLeft: 10,
-    minWidth: 60,
+    minWidth: 74,
     textAlign: 'right',
   },
   deleteBtn: {
-    margin: 0,
-    marginLeft: 2,
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.errorLight,
   },
   sectionHeading: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800',
     color: COLORS.textSecondary,
-    textTransform: 'uppercase',
+    marginTop: 4,
     marginBottom: 8,
+  },
+  receiptTypeGrid: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 14,
+  },
+  receiptChip: {
+    flex: 1,
+    minHeight: 48,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  receiptChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primaryDark,
+  },
+  receiptSeries: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  receiptSeriesActive: {
+    color: 'rgba(255, 255, 255, 0.88)',
+  },
+  receiptChipText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.dark,
+    marginTop: 1,
+  },
+  receiptChipTextActive: {
+    color: COLORS.surface,
   },
   formRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
+    gap: 10,
     marginBottom: 8,
   },
-  halfInput: {
-    width: '48%',
+  formField: {
+    flex: 1.25,
   },
-  paymentScroll: {
+  docField: {
+    flex: 0.9,
+  },
+  halfInput: {
+    flex: 1,
+  },
+  input: {
+    backgroundColor: COLORS.surface,
+    marginBottom: 6,
+    fontSize: 13,
+  },
+  readOnlyInput: {
+    backgroundColor: COLORS.lightGray,
+  },
+  paymentWrap: {
     flexDirection: 'row',
-    marginBottom: 12,
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 14,
   },
   paymentChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
-    marginRight: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
   },
   paymentChipActive: {
     backgroundColor: COLORS.primary,
+    borderColor: COLORS.primaryDark,
   },
   paymentChipText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: COLORS.dark,
   },
   paymentChipTextActive: {
-    color: '#FFFFFF',
+    color: COLORS.surface,
   },
   summaryCard: {
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    elevation: 3,
-    marginBottom: 20,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: COLORS.border,
+    padding: 16,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 3,
+    paddingVertical: 4,
   },
   summaryLabel: {
     fontSize: 13,
@@ -764,23 +1054,25 @@ const styles = StyleSheet.create({
   summaryValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.text,
+    color: COLORS.dark,
   },
   summaryDivider: {
-    marginVertical: 8,
-    backgroundColor: '#E2E8F0',
+    marginVertical: 10,
+    backgroundColor: COLORS.cardBorder,
   },
   totalRow: {
-    marginTop: 4,
-    marginBottom: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 14,
   },
   totalLabel: {
     fontSize: 16,
-    fontWeight: '900',
+    fontWeight: '800',
     color: COLORS.text,
   },
   totalValue: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '900',
     color: COLORS.primary,
   },
@@ -788,25 +1080,34 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   processBtnContent: {
-    paddingVertical: 8,
+    minHeight: 48,
   },
   processBtnLabel: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
-  bottomSpacer: {
-    height: 40,
-  },
   historySearchBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
+  },
+  historySearchInner: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
   },
   historySearchBar: {
     borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     elevation: 0,
+  },
+  historyCardWrap: {
+    width: '100%',
+    maxWidth: 1120,
+    alignSelf: 'center',
   },
   listContent: {
     paddingVertical: 10,

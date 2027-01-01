@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { TextInput, Button, IconButton } from 'react-native-paper';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 export default function RecipeModal({ visible, onClose, onSave, initialData }) {
   const [formData, setFormData] = useState({
@@ -83,7 +83,7 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="fade" transparent>
       <KeyboardAvoidingView
         style={styles.overlay}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -93,11 +93,18 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
             <Text style={styles.title}>
               {initialData ? 'Editar Receta Médica' : 'Registrar Nueva Receta'}
             </Text>
-            <IconButton icon="close" size={24} onPress={onClose} />
+            <IconButton
+              icon="close"
+              size={22}
+              iconColor={COLORS.textSecondary}
+              onPress={onClose}
+              style={styles.closeBtn}
+              accessibilityLabel="Cerrar formulario de receta"
+            />
           </View>
 
           {error ? (
-            <View style={styles.errorBanner}>
+            <View style={styles.errorBanner} accessibilityRole="alert">
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -109,6 +116,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.paciente_nombre}
                 onChangeText={(val) => handleChange('paciente_nombre', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="Ej. Juan Pérez"
               />
@@ -117,6 +127,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.paciente_documento}
                 onChangeText={(val) => handleChange('paciente_documento', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 keyboardType="numeric"
                 style={[styles.input, styles.halfInput]}
                 placeholder="45892147"
@@ -129,6 +142,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.medico}
                 onChangeText={(val) => handleChange('medico', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="Dr. Carlos Sánchez"
               />
@@ -137,6 +153,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.colegiatura_medico}
                 onChangeText={(val) => handleChange('colegiatura_medico', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="CMP 45129"
               />
@@ -147,6 +166,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
               value={formData.diagnostico}
               onChangeText={(val) => handleChange('diagnostico', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.purple}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="Ej. Faringoamigdalitis aguda"
             />
@@ -156,10 +178,13 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
               value={formData.detalles}
               onChangeText={(val) => handleChange('detalles', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.purple}
+              textColor={COLORS.dark}
               multiline
               numberOfLines={4}
               style={styles.input}
-              placeholder="1. Amoxicilina 500mg: 1 cap cada 8h por 7 días&#10;2. Paracetamol 500mg: 1 tab cada 8h condicional"
+              placeholder={'1. Amoxicilina 500mg: 1 cap cada 8h por 7 días\n2. Paracetamol 500mg: 1 tab cada 8h condicional'}
             />
 
             <View style={styles.row}>
@@ -168,6 +193,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.fecha_emision}
                 onChangeText={(val) => handleChange('fecha_emision', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="AAAA-MM-DD"
               />
@@ -176,6 +204,9 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
                 value={formData.fecha_vencimiento}
                 onChangeText={(val) => handleChange('fecha_vencimiento', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.purple}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="AAAA-MM-DD"
               />
@@ -183,15 +214,24 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
           </ScrollView>
 
           <View style={styles.footer}>
-            <Button mode="outlined" onPress={onClose} style={styles.cancelBtn}>
+            <Button
+              mode="outlined"
+              onPress={onClose}
+              textColor={COLORS.textSecondary}
+              style={styles.cancelBtn}
+              contentStyle={styles.btnContent}
+            >
               Cancelar
             </Button>
             <Button
               mode="contained"
               onPress={handleSave}
               loading={loading}
-              buttonColor={COLORS.primary}
+              disabled={loading}
+              buttonColor={COLORS.purple}
+              textColor={COLORS.surface}
               style={styles.saveBtn}
+              contentStyle={styles.btnContent}
             >
               {initialData ? 'Actualizar' : 'Guardar Receta'}
             </Button>
@@ -205,40 +245,49 @@ export default function RecipeModal({ visible, onClose, onSave, initialData }) {
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: SPACING.md,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 540,
+    maxWidth: 560,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     overflow: 'hidden',
-    elevation: 8,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingLeft: 20,
+    paddingRight: 8,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   title: {
     fontSize: 18,
     fontWeight: '800',
     color: COLORS.text,
   },
+  closeBtn: {
+    margin: 0,
+    width: 44,
+    height: 44,
+  },
   errorBanner: {
     backgroundColor: COLORS.errorLight,
-    padding: 10,
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    padding: 12,
     marginHorizontal: 20,
-    marginTop: 10,
-    borderRadius: 8,
+    marginTop: 12,
+    borderRadius: BORDER_RADIUS.sm,
   },
   errorText: {
     color: COLORS.error,
@@ -247,32 +296,40 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   input: {
     marginBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 12,
   },
   halfInput: {
-    width: '48%',
+    flex: 1,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
+    borderTopColor: COLORS.cardBorder,
+    backgroundColor: COLORS.surface,
   },
   cancelBtn: {
-    marginRight: 10,
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    borderColor: COLORS.cardBorder,
   },
   saveBtn: {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 8,
   },
 });

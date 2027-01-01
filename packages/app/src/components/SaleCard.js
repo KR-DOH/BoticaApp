@@ -1,100 +1,166 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Card, Avatar, IconButton } from 'react-native-paper';
+import {
+  Receipt,
+  Banknote,
+  CreditCard,
+  Smartphone,
+  ArrowLeftRight,
+} from 'lucide-react-native';
 import { COLORS } from '../constants';
 
+function getReceiptMeta(sale) {
+  const type = String(sale?.tipo_comprobante || '').trim();
+  const num = String(sale?.numero_comprobante || '').toUpperCase();
+
+  if (type === 'Factura' || num.startsWith('F')) {
+    return {
+      series: 'F001',
+      label: 'Factura',
+      color: COLORS.secondary,
+      bg: COLORS.secondaryLight,
+      border: COLORS.secondary,
+    };
+  }
+  if (type === 'Nota de Venta' || num.startsWith('NV')) {
+    return {
+      series: 'NV01',
+      label: 'Nota de Venta',
+      color: COLORS.warning,
+      bg: COLORS.warningLight,
+      border: COLORS.warning,
+    };
+  }
+  return {
+    series: 'B001',
+    label: 'Boleta',
+    color: COLORS.primary,
+    bg: COLORS.primaryLight,
+    border: COLORS.border,
+  };
+}
+
+function getPaymentMeta(method) {
+  switch (method) {
+    case 'Tarjeta':
+      return {
+        Icon: CreditCard,
+        color: COLORS.secondary,
+        bg: COLORS.secondaryLight,
+      };
+    case 'Yape':
+      return {
+        Icon: Smartphone,
+        color: COLORS.purple,
+        bg: COLORS.purpleLight,
+      };
+    case 'Plin':
+      return {
+        Icon: Smartphone,
+        color: COLORS.teal,
+        bg: COLORS.tealLight,
+      };
+    case 'Transferencia':
+      return {
+        Icon: ArrowLeftRight,
+        color: COLORS.indigo,
+        bg: COLORS.indigoLight,
+      };
+    default:
+      return {
+        Icon: Banknote,
+        color: COLORS.primary,
+        bg: COLORS.primaryLight,
+      };
+  }
+}
+
 export default function SaleCard({ sale, onViewReceipt }) {
-  const getPaymentMethodIcon = (method) => {
-    switch (method) {
-      case 'Tarjeta':
-        return 'credit-card-outline';
-      case 'Yape':
-      case 'Plin':
-        return 'cellphone-check';
-      case 'Transferencia':
-        return 'bank-transfer';
-      default:
-        return 'cash';
-    }
-  };
+  const receiptMeta = getReceiptMeta(sale);
+  const paymentMeta = getPaymentMeta(sale.metodo_pago);
+  const PaymentIcon = paymentMeta.Icon;
 
-  const getPaymentMethodColor = (method) => {
-    switch (method) {
-      case 'Tarjeta':
-        return COLORS.secondary;
-      case 'Yape':
-        return COLORS.purple;
-      case 'Plin':
-        return COLORS.teal;
-      default:
-        return COLORS.primary;
-    }
-  };
+  const itemCount = Array.isArray(sale.detalles)
+    ? sale.detalles.reduce((sum, d) => sum + (parseInt(d.cantidad, 10) || 0), 0)
+    : 0;
 
-  const itemCount = sale.detalles ? sale.detalles.reduce((sum, d) => sum + d.cantidad, 0) : 0;
-  const paymentColor = getPaymentMethodColor(sale.metodo_pago);
+  const formattedDate = sale.fecha
+    ? new Date(sale.fecha).toLocaleString('es-PE', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '-';
+
+  const receiptNumber =
+    sale.numero_comprobante || `${receiptMeta.series}-${String(sale.id || 1).padStart(6, '0')}`;
 
   return (
-    <Card style={styles.card}>
-      <Card.Content style={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.leftHeader}>
-            <Avatar.Icon
-              size={40}
-              icon={getPaymentMethodIcon(sale.metodo_pago)}
-              style={[styles.avatar, { backgroundColor: `${paymentColor}15` }]}
-              color={paymentColor}
-            />
-            <View style={styles.titleContainer}>
-              <Text style={styles.receiptNumber}>
-                {sale.numero_comprobante || `Venta #${sale.id}`}
-              </Text>
-              <Text style={styles.clientName} numberOfLines={1}>
-                {sale.cliente_nombre || 'Público General'}
-              </Text>
-            </View>
-          </View>
-          <View style={[styles.paymentBadge, { backgroundColor: `${paymentColor}15` }]}>
-            <Text style={[styles.paymentText, { color: paymentColor }]}>
-              {sale.metodo_pago}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.detailsRow}>
-          <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>Fecha y Hora</Text>
-            <Text style={styles.detailValue}>
-              {new Date(sale.fecha).toLocaleString('es-PE', {
-                dateStyle: 'short',
-                timeStyle: 'short',
-              })}
-            </Text>
-          </View>
-          <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>Unidades</Text>
-            <Text style={styles.detailValue}>{itemCount} productos</Text>
-          </View>
-          <View style={styles.detailItemRight}>
-            <Text style={styles.detailLabel}>Total Venta</Text>
-            <Text style={styles.totalValue}>
-              S/. {parseFloat(sale.total || 0).toFixed(2)}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.viewReceiptBtn}
-            onPress={() => onViewReceipt(sale)}
-            activeOpacity={0.8}
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <View style={styles.leftHeader}>
+          <View
+            style={[
+              styles.seriesBadge,
+              { backgroundColor: receiptMeta.bg, borderColor: receiptMeta.border },
+            ]}
           >
-            <IconButton icon="receipt" size={16} iconColor={COLORS.primary} style={styles.btnIcon} />
-            <Text style={styles.viewReceiptText}>Ver Comprobante Detallado</Text>
-          </TouchableOpacity>
+            <Text style={[styles.seriesText, { color: receiptMeta.color }]}>
+              {receiptMeta.series}
+            </Text>
+          </View>
+          <View style={styles.titleContainer}>
+            <Text style={styles.receiptNumber} numberOfLines={1}>
+              {receiptNumber}
+            </Text>
+            <Text style={styles.clientName} numberOfLines={1}>
+              {sale.cliente_nombre || 'Público General'}
+            </Text>
+          </View>
         </View>
-      </Card.Content>
-    </Card>
+
+        <View style={[styles.paymentBadge, { backgroundColor: paymentMeta.bg }]}>
+          <PaymentIcon size={14} color={paymentMeta.color} strokeWidth={2} />
+          <Text style={[styles.paymentText, { color: paymentMeta.color }]}>
+            {sale.metodo_pago || 'Efectivo'}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.detailsRow}>
+        <View style={styles.detailItem}>
+          <Text style={styles.detailLabel}>Fecha y hora</Text>
+          <Text style={[styles.detailValue, styles.tabular]}>{formattedDate}</Text>
+        </View>
+        <View style={styles.detailItem}>
+          <Text style={styles.detailLabel}>Unidades</Text>
+          <Text style={[styles.detailValue, styles.tabular]}>
+            {itemCount} {itemCount === 1 ? 'producto' : 'productos'}
+          </Text>
+        </View>
+        <View style={styles.detailItemRight}>
+          <Text style={styles.detailLabel}>Total venta</Text>
+          <Text style={[styles.totalValue, styles.tabular]}>
+            S/ {parseFloat(sale.total || 0).toFixed(2)}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={styles.viewReceiptBtn}
+          onPress={() => onViewReceipt && onViewReceipt(sale)}
+          activeOpacity={0.75}
+          accessibilityRole="button"
+          accessibilityLabel={`Ver ${receiptMeta.label} ${receiptNumber}`}
+        >
+          <Receipt size={16} color={COLORS.primary} strokeWidth={2} />
+          <Text style={styles.viewReceiptText}>Ver Boleta / Ticket</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
   );
 }
 
@@ -102,40 +168,49 @@ const styles = StyleSheet.create({
   card: {
     marginVertical: 6,
     marginHorizontal: 12,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
+    borderRadius: 14,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
-  },
-  content: {
-    padding: 14,
+    borderColor: COLORS.cardBorder,
+    padding: 16,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
   },
   leftHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    minWidth: 0,
   },
-  avatar: {
-    borderRadius: 10,
+  seriesBadge: {
+    minWidth: 50,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  seriesText: {
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+    fontVariant: ['tabular-nums'],
   },
   titleContainer: {
     marginLeft: 10,
     flex: 1,
+    minWidth: 0,
   },
   receiptNumber: {
     fontSize: 14,
     fontWeight: '800',
     color: COLORS.text,
+    fontVariant: ['tabular-nums'],
   },
   clientName: {
     fontSize: 12,
@@ -143,9 +218,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   paymentBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingVertical: 6,
+    borderRadius: 999,
   },
   paymentText: {
     fontSize: 11,
@@ -154,54 +232,60 @@ const styles = StyleSheet.create({
   detailsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 12,
-    paddingTop: 10,
+    alignItems: 'flex-end',
+    marginTop: 14,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: COLORS.lightGray,
+    gap: 8,
   },
   detailItem: {
     flex: 1,
+    minWidth: 0,
   },
   detailItemRight: {
     alignItems: 'flex-end',
   },
   detailLabel: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 11,
+    fontWeight: '600',
     color: COLORS.textSecondary,
-    textTransform: 'uppercase',
   },
   detailValue: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.text,
+    color: COLORS.dark,
     marginTop: 2,
   },
   totalValue: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '800',
     color: COLORS.primary,
-    marginTop: 2,
+    marginTop: 1,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
   actionRow: {
-    marginTop: 10,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F8FAFC',
-    paddingTop: 6,
+    borderTopColor: COLORS.lightGray,
   },
   viewReceiptBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  btnIcon: {
-    margin: 0,
-    padding: 0,
+    gap: 8,
+    minHeight: 44,
+    borderRadius: 10,
+    backgroundColor: COLORS.background,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   viewReceiptText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.primary,
-    marginLeft: 4,
   },
 });

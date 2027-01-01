@@ -4,34 +4,41 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
   RefreshControl,
   TouchableOpacity,
   Linking,
   Platform,
 } from 'react-native';
-import { Card, Button, Avatar, IconButton } from 'react-native-paper';
-import { LineChart, BarChart, PieChart } from 'react-native-chart-kit';
-import KPICard from '../components/KPICard';
+import { Avatar, Button } from 'react-native-paper';
+import { LineChart, PieChart } from 'react-native-chart-kit';
+import EmptyState from '../components/EmptyState';
+import LoadingSkeleton from '../components/LoadingSkeleton';
 import { reportsService } from '../services/api';
-import { COLORS } from '../constants';
+import { COLORS, SPACING, BORDER_RADIUS, TYPOGRAPHY } from '../constants';
 
-const screenWidth = Dimensions.get('window').width;
+const CHART_COLORS = ['#15803D', '#0369A1', '#B45309', '#DC2626'];
 
 export default function ReportsScreen() {
+  const { width: screenWidth } = useWindowDimensions();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
 
   const loadAnalytics = useCallback(async () => {
     try {
+      setError(null);
       setLoading(true);
       const res = await reportsService.getAnalytics();
       if (res.success && res.data) {
         setAnalytics(res.data);
+      } else {
+        setError('No se pudieron cargar los datos de reportes.');
       }
     } catch (err) {
       console.error('Error loading analytics:', err);
+      setError(err?.message || 'No se pudo conectar con el servicio de reportes.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -64,207 +71,288 @@ export default function ReportsScreen() {
     }
   };
 
-  const chartWidth = Math.min(screenWidth - 40, 700);
+  const isWide = screenWidth >= 900;
+  const contentMaxWidth = 1120;
+  const effectiveWidth = Math.min(screenWidth, contentMaxWidth);
+  const chartWidth = Math.max(260, Math.min(effectiveWidth - 64, 720));
 
-  // Line chart data
   const monthlyLabels = analytics?.monthlyData?.labels || ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'];
   const monthlyRevenues = analytics?.monthlyData?.revenue || [0, 0, 0, 0, 0, 0];
 
-  // Pie chart data for categories
   const categoryData = analytics?.categoryData
-    ? Object.entries(analytics.categoryData).map(([name, total], idx) => {
-        const colors = [COLORS.primary, COLORS.secondary, COLORS.accent, COLORS.purple, COLORS.teal, COLORS.warning];
-        return {
-          name,
-          population: total,
-          color: colors[idx % colors.length],
-          legendFontColor: COLORS.text,
-          legendFontSize: 11,
-        };
-      })
+    ? Object.entries(analytics.categoryData).map(([name, total], idx) => ({
+        name,
+        population: total,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+        legendFontColor: COLORS.textSecondary,
+        legendFontSize: 12,
+      }))
     : [];
+
+  const summaryMetrics = [
+    {
+      label: 'Ingresos Totales',
+      value: `S/. ${parseFloat(analytics?.totalRevenue || 0).toFixed(2)}`,
+      detail: 'Ventas acumuladas',
+      icon: 'currency-usd',
+      color: CHART_COLORS[0],
+      bg: COLORS.primaryLight,
+    },
+    {
+      label: 'Transacciones',
+      value: String(analytics?.totalSalesCount || 0),
+      detail: 'Boletas emitidas',
+      icon: 'receipt',
+      color: CHART_COLORS[1],
+      bg: COLORS.secondaryLight,
+    },
+    {
+      label: 'Fármacos en Catálogo',
+      value: String(analytics?.totalProducts || 0),
+      detail: 'SKUs activos',
+      icon: 'pill',
+      color: CHART_COLORS[2],
+      bg: COLORS.warningLight,
+    },
+    {
+      label: 'Alertas de Stock',
+      value: String(analytics?.lowStockCount || 0),
+      detail: 'Inventario crítico',
+      icon: 'alert-octagon-outline',
+      color: (analytics?.lowStockCount || 0) > 0 ? CHART_COLORS[3] : CHART_COLORS[0],
+      bg: (analytics?.lowStockCount || 0) > 0 ? COLORS.errorLight : COLORS.successLight,
+    },
+  ];
 
   return (
     <ScrollView
       style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />}
+      contentContainerStyle={styles.scrollContent}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.primary]} />
+      }
       showsVerticalScrollIndicator={false}
     >
-      {/* Top Export Banner */}
-      <View style={styles.topSection}>
-        <Text style={styles.headerTitle}>Reportes y Analítica Financiera</Text>
-        <Text style={styles.headerSubtitle}>
-          Métricas de desempeño, gráficos de rotación de medicamentos y exportación oficial.
-        </Text>
-
-        <View style={styles.exportButtonsRow}>
-          <TouchableOpacity
-            style={[styles.exportBtn, { backgroundColor: '#107C41' }]} // Excel green
-            onPress={() => handleExport('excel')}
-            activeOpacity={0.85}
-          >
-            <Avatar.Icon size={32} icon="file-excel-outline" color="#FFFFFF" style={styles.exportAvatar} />
-            <Text style={styles.exportBtnText}>Excel (.xlsx)</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.exportBtn, { backgroundColor: '#E11D48' }]} // PDF red
-            onPress={() => handleExport('pdf')}
-            activeOpacity={0.85}
-          >
-            <Avatar.Icon size={32} icon="file-pdf-box" color="#FFFFFF" style={styles.exportAvatar} />
-            <Text style={styles.exportBtnText}>Reporte PDF</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[styles.exportBtn, { backgroundColor: '#0284C7' }]} // CSV blue
-            onPress={() => handleExport('csv')}
-            activeOpacity={0.85}
-          >
-            <Avatar.Icon size={32} icon="file-delimited-outline" color="#FFFFFF" style={styles.exportAvatar} />
-            <Text style={styles.exportBtnText}>Datos CSV</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* KPI Overview Cards */}
-      <View style={styles.kpiContainer}>
-        <View style={styles.kpiRow}>
-          <KPICard
-            title="Ingresos Totales"
-            value={`S/. ${parseFloat(analytics?.totalRevenue || 0).toFixed(2)}`}
-            subtitle="Ventas acumuladas"
-            icon="currency-usd"
-            color={COLORS.primary}
-          />
-          <KPICard
-            title="Transacciones"
-            value={String(analytics?.totalSalesCount || 0)}
-            subtitle="Boletas emitidas"
-            icon="receipt"
-            color={COLORS.secondary}
-          />
-        </View>
-        <View style={styles.kpiRow}>
-          <KPICard
-            title="Fármacos en Catálogo"
-            value={String(analytics?.totalProducts || 0)}
-            subtitle="SKUs activos"
-            icon="pill"
-            color={COLORS.purple}
-          />
-          <KPICard
-            title="Alertas de Stock"
-            value={String(analytics?.lowStockCount || 0)}
-            subtitle="Inventario crítico"
-            icon="alert-octagon"
-            color={analytics?.lowStockCount > 0 ? COLORS.error : COLORS.success}
-          />
-        </View>
-      </View>
-
-      {/* Monthly Revenue Trends Line Chart */}
-      <Card style={styles.chartCard}>
-        <Card.Content style={styles.chartCardContent}>
-          <View style={styles.chartHeader}>
-            <Avatar.Icon size={36} icon="chart-line" color={COLORS.primary} style={styles.chartIcon} />
-            <View>
-              <Text style={styles.chartTitle}>Tendencia de Ingresos Mensuales</Text>
-              <Text style={styles.chartSub}>Total de ventas en Soles (S/.) por mes en {new Date().getFullYear()}</Text>
-            </View>
+      <View style={styles.innerWrapper}>
+        {/* Header & Export Action Bar */}
+        <View style={styles.topSection}>
+          <View style={styles.headerCopy}>
+            <Text style={styles.headerTitle}>Reportes y Analítica Financiera</Text>
+            <Text style={styles.headerSubtitle}>
+              Métricas de desempeño, rotación de medicamentos y exportación oficial en tiempo real.
+            </Text>
           </View>
 
-          <LineChart
-            data={{
-              labels: monthlyLabels.slice(0, 8),
-              datasets: [
-                {
-                  data: monthlyRevenues.slice(0, 8).map((v) => (v === 0 ? 0.1 : v)),
-                  color: (opacity = 1) => `rgba(0, 168, 107, ${opacity})`,
-                  strokeWidth: 3,
-                },
-              ],
-            }}
-            width={chartWidth}
-            height={220}
-            chartConfig={{
-              backgroundColor: '#FFFFFF',
-              backgroundGradientFrom: '#FFFFFF',
-              backgroundGradientTo: '#F8FAFC',
-              decimalPlaces: 2,
-              color: (opacity = 1) => `rgba(0, 168, 107, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(100, 116, 139, ${opacity})`,
-              style: {
-                borderRadius: 16,
-              },
-              propsForDots: {
-                r: '5',
-                strokeWidth: '2',
-                stroke: COLORS.primary,
-              },
-            }}
-            bezier
-            style={styles.chart}
-          />
-        </Card.Content>
-      </Card>
+          <View style={styles.exportBar}>
+            <TouchableOpacity
+              style={[styles.exportBtn, { backgroundColor: CHART_COLORS[0] }]}
+              onPress={() => handleExport('excel')}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Exportar reporte en formato Excel"
+            >
+              <Avatar.Icon size={24} icon="file-excel-outline" color={COLORS.surface} style={styles.exportIcon} />
+              <Text style={styles.exportBtnText}>Excel (.xlsx)</Text>
+            </TouchableOpacity>
 
-      {/* Sales by Category Pie Chart */}
-      {categoryData.length > 0 && (
-        <Card style={styles.chartCard}>
-          <Card.Content style={styles.chartCardContent}>
-            <View style={styles.chartHeader}>
-              <Avatar.Icon size={36} icon="chart-pie" color={COLORS.secondary} style={styles.chartIcon} />
-              <View>
-                <Text style={styles.chartTitle}>Ventas por Categoría Terapéutica</Text>
-                <Text style={styles.chartSub}>Distribución de facturación por línea de productos</Text>
-              </View>
-            </View>
+            <TouchableOpacity
+              style={[styles.exportBtn, { backgroundColor: CHART_COLORS[3] }]}
+              onPress={() => handleExport('pdf')}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Exportar reporte en formato PDF"
+            >
+              <Avatar.Icon size={24} icon="file-pdf-box" color={COLORS.surface} style={styles.exportIcon} />
+              <Text style={styles.exportBtnText}>Reporte PDF</Text>
+            </TouchableOpacity>
 
-            <PieChart
-              data={categoryData}
-              width={chartWidth}
-              height={200}
-              chartConfig={{
-                color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-              }}
-              accessor="population"
-              backgroundColor="transparent"
-              paddingLeft="10"
-              style={styles.chart}
+            <TouchableOpacity
+              style={[styles.exportBtn, { backgroundColor: CHART_COLORS[1] }]}
+              onPress={() => handleExport('csv')}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Exportar datos en formato CSV"
+            >
+              <Avatar.Icon size={24} icon="file-delimited-outline" color={COLORS.surface} style={styles.exportIcon} />
+              <Text style={styles.exportBtnText}>Datos CSV</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Loading State */}
+        {loading && !analytics && (
+          <View style={styles.sectionBlock}>
+            <LoadingSkeleton variant="kpi" count={4} />
+            <LoadingSkeleton variant="card" count={2} />
+          </View>
+        )}
+
+        {/* Error State */}
+        {!loading && error && !analytics && (
+          <View style={styles.sectionBlock}>
+            <EmptyState
+              icon="chart-box-outline"
+              title="No se pudieron cargar los reportes"
+              description={error}
+              buttonText="Reintentar"
+              onButtonPress={loadAnalytics}
             />
-          </Card.Content>
-        </Card>
-      )}
+          </View>
+        )}
 
-      {/* Top 5 Products Table */}
-      {analytics?.topProducts && analytics.topProducts.length > 0 && (
-        <Card style={styles.chartCard}>
-          <Card.Content>
-            <View style={styles.chartHeader}>
-              <Avatar.Icon size={36} icon="trophy-outline" color={COLORS.accent} style={styles.chartIcon} />
-              <View>
-                <Text style={styles.chartTitle}>Top Medicamentos Más Vendidos</Text>
-                <Text style={styles.chartSub}>Ranking por cantidad de unidades despachadas</Text>
+        {/* Main Content */}
+        {(!loading || analytics) && !(!analytics && error) && (
+          <>
+            {error && (
+              <View style={styles.errorBanner}>
+                <Avatar.Icon size={28} icon="alert-circle-outline" color={COLORS.error} style={styles.bannerIcon} />
+                <Text style={styles.errorBannerText}>{error}</Text>
+                <Button mode="text" textColor={COLORS.error} compact onPress={loadAnalytics}>
+                  Reintentar
+                </Button>
               </View>
+            )}
+
+            {/* Flat Summary Metric Cards */}
+            <View style={[styles.metricsGrid, isWide && styles.metricsGridWide]}>
+              {summaryMetrics.map((item) => (
+                <View key={item.label} style={[styles.metricCard, isWide && styles.metricCardWide]}>
+                  <View style={styles.metricTopRow}>
+                    <Text style={styles.metricLabel}>{item.label}</Text>
+                    <View style={[styles.metricIconBox, { backgroundColor: item.bg }]}>
+                      <Avatar.Icon size={26} icon={item.icon} color={item.color} style={styles.transparentBg} />
+                    </View>
+                  </View>
+                  <Text style={[styles.metricValue, { color: item.color }]}>{item.value}</Text>
+                  <Text style={styles.metricDetail}>{item.detail}</Text>
+                </View>
+              ))}
             </View>
 
-            {analytics.topProducts.map((p, idx) => (
-              <View key={idx} style={styles.rankRow}>
-                <View style={[styles.rankBadge, idx === 0 && styles.rankBadgeFirst]}>
-                  <Text style={[styles.rankText, idx === 0 && styles.rankTextFirst]}>
-                    #{idx + 1}
+            {/* Monthly Revenue Line Chart */}
+            <View style={styles.panelCard}>
+              <View style={styles.panelHeader}>
+                <View style={[styles.panelIconBox, { backgroundColor: COLORS.primaryLight }]}>
+                  <Avatar.Icon size={28} icon="chart-line" color={COLORS.primary} style={styles.transparentBg} />
+                </View>
+                <View style={styles.panelTitleWrap}>
+                  <Text style={styles.panelTitle}>Tendencia de Ingresos Mensuales</Text>
+                  <Text style={styles.panelSubtitle}>
+                    Total de ventas en Soles (S/.) por mes en {new Date().getFullYear()}
                   </Text>
                 </View>
-                <Text style={styles.rankName} numberOfLines={1}>{p.name}</Text>
-                <Text style={styles.rankQuantity}>{p.quantity} unid.</Text>
               </View>
-            ))}
-          </Card.Content>
-        </Card>
-      )}
 
-      <View style={styles.bottomSpacer} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chartScroll}>
+                <LineChart
+                  data={{
+                    labels: monthlyLabels.slice(0, 8),
+                    datasets: [
+                      {
+                        data: monthlyRevenues.slice(0, 8).map((v) => (v === 0 ? 0.1 : v)),
+                        color: (opacity = 1) => `rgba(21, 128, 61, ${opacity})`,
+                        strokeWidth: 3,
+                      },
+                    ],
+                  }}
+                  width={chartWidth}
+                  height={230}
+                  chartConfig={{
+                    backgroundColor: COLORS.surface,
+                    backgroundGradientFrom: COLORS.surface,
+                    backgroundGradientTo: COLORS.surface,
+                    decimalPlaces: 2,
+                    color: (opacity = 1) => `rgba(21, 128, 61, ${opacity})`,
+                    labelColor: (opacity = 1) => `rgba(71, 85, 105, ${opacity})`,
+                    propsForBackgroundLines: {
+                      stroke: COLORS.cardBorder,
+                      strokeDasharray: '',
+                    },
+                    propsForDots: {
+                      r: '4',
+                      strokeWidth: '2',
+                      stroke: COLORS.primary,
+                    },
+                  }}
+                  bezier
+                  style={styles.chart}
+                />
+              </ScrollView>
+            </View>
+
+            {/* Sales by Category Pie Chart */}
+            {categoryData.length > 0 && (
+              <View style={styles.panelCard}>
+                <View style={styles.panelHeader}>
+                  <View style={[styles.panelIconBox, { backgroundColor: COLORS.secondaryLight }]}>
+                    <Avatar.Icon size={28} icon="chart-pie" color={COLORS.secondary} style={styles.transparentBg} />
+                  </View>
+                  <View style={styles.panelTitleWrap}>
+                    <Text style={styles.panelTitle}>Ventas por Categoría Terapéutica</Text>
+                    <Text style={styles.panelSubtitle}>
+                      Distribución de facturación por línea de productos
+                    </Text>
+                  </View>
+                </View>
+
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chartScroll}>
+                  <PieChart
+                    data={categoryData}
+                    width={chartWidth}
+                    height={210}
+                    chartConfig={{
+                      color: (opacity = 1) => `rgba(20, 83, 45, ${opacity})`,
+                    }}
+                    accessor="population"
+                    backgroundColor="transparent"
+                    paddingLeft="12"
+                    style={styles.chart}
+                  />
+                </ScrollView>
+              </View>
+            )}
+
+            {/* Top Products Ranking */}
+            {analytics?.topProducts && analytics.topProducts.length > 0 && (
+              <View style={styles.panelCard}>
+                <View style={styles.panelHeader}>
+                  <View style={[styles.panelIconBox, { backgroundColor: COLORS.warningLight }]}>
+                    <Avatar.Icon size={28} icon="trophy-outline" color={COLORS.warning} style={styles.transparentBg} />
+                  </View>
+                  <View style={styles.panelTitleWrap}>
+                    <Text style={styles.panelTitle}>Top Medicamentos Más Vendidos</Text>
+                    <Text style={styles.panelSubtitle}>
+                      Ranking por cantidad de unidades despachadas
+                    </Text>
+                  </View>
+                </View>
+
+                {analytics.topProducts.map((p, idx) => (
+                  <View
+                    key={`${p.name}-${idx}`}
+                    style={[
+                      styles.rankRow,
+                      idx === analytics.topProducts.length - 1 && styles.rankRowLast,
+                    ]}
+                  >
+                    <View style={[styles.rankBadge, idx === 0 && styles.rankBadgeFirst]}>
+                      <Text style={[styles.rankText, idx === 0 && styles.rankTextFirst]}>
+                        #{idx + 1}
+                      </Text>
+                    </View>
+                    <Text style={styles.rankName} numberOfLines={1}>
+                      {p.name}
+                    </Text>
+                    <Text style={styles.rankQuantity}>{p.quantity} unid.</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        )}
+
+        <View style={styles.bottomSpacer} />
+      </View>
     </ScrollView>
   );
 }
@@ -272,133 +360,232 @@ export default function ReportsScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    alignItems: 'center',
+  },
+  innerWrapper: {
+    width: '100%',
+    maxWidth: 1120,
+    paddingHorizontal: SPACING.md,
+    paddingTop: SPACING.md,
   },
   topSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    backgroundColor: COLORS.surface,
+    padding: SPACING.lg,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    marginBottom: SPACING.md,
+  },
+  headerCopy: {
+    marginBottom: SPACING.md,
   },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: TYPOGRAPHY.fontSize.xl,
+    fontWeight: TYPOGRAPHY.fontWeight.extrabold,
     color: COLORS.text,
+    letterSpacing: -0.3,
   },
   headerSubtitle: {
-    fontSize: 12,
+    fontSize: TYPOGRAPHY.fontSize.sm,
     color: COLORS.textSecondary,
-    marginTop: 4,
-    lineHeight: 18,
+    marginTop: SPACING.xs + 2,
+    lineHeight: 20,
   },
-  exportButtonsRow: {
+  exportBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 16,
-    gap: 8,
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
   },
   exportBtn: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 140,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-    elevation: 3,
+    minHeight: 44,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md - 4,
+    borderRadius: BORDER_RADIUS.md,
   },
-  exportAvatar: {
+  exportIcon: {
     backgroundColor: 'transparent',
-    marginRight: 4,
+    marginRight: SPACING.xs + 2,
   },
   exportBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    color: COLORS.surface,
+    fontSize: TYPOGRAPHY.fontSize.sm,
+    fontWeight: TYPOGRAPHY.fontWeight.bold,
   },
-  kpiContainer: {
-    paddingHorizontal: 10,
-    marginTop: 10,
+  sectionBlock: {
+    marginTop: SPACING.sm,
   },
-  kpiRow: {
+  errorBanner: {
     flexDirection: 'row',
-  },
-  chartCard: {
-    marginHorizontal: 14,
-    marginVertical: 8,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    elevation: 3,
+    alignItems: 'center',
+    backgroundColor: COLORS.errorLight,
+    borderRadius: BORDER_RADIUS.md,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
+    borderColor: COLORS.error,
+    paddingHorizontal: SPACING.md - 4,
+    paddingVertical: SPACING.sm,
+    marginBottom: SPACING.md,
   },
-  chartCardContent: {
+  bannerIcon: {
+    backgroundColor: 'transparent',
+    marginRight: SPACING.sm,
+  },
+  errorBannerText: {
+    flex: 1,
+    color: COLORS.error,
+    fontSize: TYPOGRAPHY.fontSize.xs,
+    fontWeight: TYPOGRAPHY.fontWeight.semibold,
+  },
+  metricsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.md - 4,
+    marginBottom: SPACING.md,
+  },
+  metricsGridWide: {
+    flexWrap: 'nowrap',
+  },
+  metricCard: {
+    width: '48%',
+    flexGrow: 1,
+    minWidth: 150,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.md,
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+  },
+  metricCardWide: {
+    width: '24%',
+  },
+  metricTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: SPACING.sm,
   },
-  chartHeader: {
+  metricLabel: {
+    flex: 1,
+    fontSize: TYPOGRAPHY.fontSize.xs,
+    fontWeight: TYPOGRAPHY.fontWeight.semibold,
+    color: COLORS.textSecondary,
+    paddingRight: SPACING.xs,
+  },
+  metricIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: BORDER_RADIUS.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  transparentBg: {
+    backgroundColor: 'transparent',
+  },
+  metricValue: {
+    fontSize: TYPOGRAPHY.fontSize.xxl,
+    fontWeight: TYPOGRAPHY.fontWeight.extrabold,
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.4,
+  },
+  metricDetail: {
+    fontSize: TYPOGRAPHY.fontSize.xs,
+    color: COLORS.textMuted,
+    marginTop: SPACING.xs,
+  },
+  panelCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
+  panelHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    marginBottom: 12,
-    width: '100%',
+    marginBottom: SPACING.md,
   },
-  chartIcon: {
-    backgroundColor: 'transparent',
-    marginRight: 8,
+  panelIconBox: {
+    width: 40,
+    height: 40,
+    borderRadius: BORDER_RADIUS.sm + 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: SPACING.md - 4,
   },
-  chartTitle: {
-    fontSize: 15,
-    fontWeight: '800',
+  panelTitleWrap: {
+    flex: 1,
+  },
+  panelTitle: {
+    fontSize: TYPOGRAPHY.fontSize.base,
+    fontWeight: TYPOGRAPHY.fontWeight.bold,
     color: COLORS.text,
   },
-  chartSub: {
-    fontSize: 11,
+  panelSubtitle: {
+    fontSize: TYPOGRAPHY.fontSize.xs,
     color: COLORS.textSecondary,
     marginTop: 2,
   },
+  chartScroll: {
+    alignItems: 'center',
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
   chart: {
-    borderRadius: 16,
-    marginVertical: 6,
+    borderRadius: BORDER_RADIUS.md,
   },
   rankRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: SPACING.md - 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: COLORS.cardBorder,
+  },
+  rankRowLast: {
+    borderBottomWidth: 0,
   },
   rankBadge: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F1F5F9',
+    width: 30,
+    height: 30,
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.lightGray,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 10,
+    marginRight: SPACING.md - 4,
   },
   rankBadgeFirst: {
-    backgroundColor: COLORS.accentLight,
+    backgroundColor: COLORS.warningLight,
   },
   rankText: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: TYPOGRAPHY.fontSize.xs,
+    fontWeight: TYPOGRAPHY.fontWeight.bold,
     color: COLORS.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   rankTextFirst: {
-    color: COLORS.accent,
+    color: COLORS.warning,
   },
   rankName: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: TYPOGRAPHY.fontSize.sm,
+    fontWeight: TYPOGRAPHY.fontWeight.semibold,
     color: COLORS.text,
+    paddingRight: SPACING.sm,
   },
   rankQuantity: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: TYPOGRAPHY.fontSize.sm,
+    fontWeight: TYPOGRAPHY.fontWeight.bold,
     color: COLORS.primary,
+    fontVariant: ['tabular-nums'],
   },
   bottomSpacer: {
-    height: 40,
+    height: SPACING.xl,
   },
 });

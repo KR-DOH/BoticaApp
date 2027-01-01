@@ -9,7 +9,7 @@ import {
   Platform,
 } from 'react-native';
 import { TextInput, Button, IconButton } from 'react-native-paper';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 export default function SupplierModal({ visible, onClose, onSave, initialData }) {
   const [formData, setFormData] = useState({
@@ -73,7 +73,7 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="fade" transparent>
       <KeyboardAvoidingView
         style={styles.overlay}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -83,11 +83,18 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
             <Text style={styles.title}>
               {initialData ? 'Editar Proveedor' : 'Nuevo Proveedor Farmacéutico'}
             </Text>
-            <IconButton icon="close" size={24} onPress={onClose} />
+            <IconButton
+              icon="close"
+              size={22}
+              iconColor={COLORS.textSecondary}
+              onPress={onClose}
+              style={styles.closeBtn}
+              accessibilityLabel="Cerrar formulario de proveedor"
+            />
           </View>
 
           {error ? (
-            <View style={styles.errorBanner}>
+            <View style={styles.errorBanner} accessibilityRole="alert">
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -98,6 +105,9 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
               value={formData.nombre}
               onChangeText={(val) => handleChange('nombre', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.secondary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="Ej. Laboratorios Bagó del Perú"
             />
@@ -107,6 +117,9 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
               value={formData.ruc}
               onChangeText={(val) => handleChange('ruc', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.secondary}
+              textColor={COLORS.dark}
               keyboardType="numeric"
               style={styles.input}
               placeholder="20100085612"
@@ -117,6 +130,9 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
               value={formData.contacto}
               onChangeText={(val) => handleChange('contacto', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.secondary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="Lic. Roberto Morales"
             />
@@ -127,6 +143,9 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
                 value={formData.telefono}
                 onChangeText={(val) => handleChange('telefono', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.secondary}
+                textColor={COLORS.dark}
                 keyboardType="phone-pad"
                 style={[styles.input, styles.halfInput]}
                 placeholder="(01) 618-2000"
@@ -136,6 +155,9 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
                 value={formData.email}
                 onChangeText={(val) => handleChange('email', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.secondary}
+                textColor={COLORS.dark}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 style={[styles.input, styles.halfInput]}
@@ -148,21 +170,33 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
               value={formData.direccion}
               onChangeText={(val) => handleChange('direccion', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.secondary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="Av. Principal 456, Lima"
             />
           </ScrollView>
 
           <View style={styles.footer}>
-            <Button mode="outlined" onPress={onClose} style={styles.cancelBtn}>
+            <Button
+              mode="outlined"
+              onPress={onClose}
+              textColor={COLORS.textSecondary}
+              style={styles.cancelBtn}
+              contentStyle={styles.btnContent}
+            >
               Cancelar
             </Button>
             <Button
               mode="contained"
               onPress={handleSave}
               loading={loading}
-              buttonColor={COLORS.primary}
+              disabled={loading}
+              buttonColor={COLORS.secondary}
+              textColor={COLORS.surface}
               style={styles.saveBtn}
+              contentStyle={styles.btnContent}
             >
               {initialData ? 'Actualizar' : 'Guardar Proveedor'}
             </Button>
@@ -176,40 +210,49 @@ export default function SupplierModal({ visible, onClose, onSave, initialData })
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: SPACING.md,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 540,
+    maxWidth: 560,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     overflow: 'hidden',
-    elevation: 8,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingLeft: 20,
+    paddingRight: 8,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   title: {
     fontSize: 18,
     fontWeight: '800',
     color: COLORS.text,
   },
+  closeBtn: {
+    margin: 0,
+    width: 44,
+    height: 44,
+  },
   errorBanner: {
     backgroundColor: COLORS.errorLight,
-    padding: 10,
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    padding: 12,
     marginHorizontal: 20,
-    marginTop: 10,
-    borderRadius: 8,
+    marginTop: 12,
+    borderRadius: BORDER_RADIUS.sm,
   },
   errorText: {
     color: COLORS.error,
@@ -218,32 +261,40 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   input: {
     marginBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 12,
   },
   halfInput: {
-    width: '48%',
+    flex: 1,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
+    borderTopColor: COLORS.cardBorder,
+    backgroundColor: COLORS.surface,
   },
   cancelBtn: {
-    marginRight: 10,
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    borderColor: COLORS.cardBorder,
   },
   saveBtn: {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 8,
   },
 });

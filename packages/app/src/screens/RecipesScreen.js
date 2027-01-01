@@ -9,11 +9,11 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
-import { Searchbar, Button, Card, Avatar, IconButton } from 'react-native-paper';
+import { Searchbar, Button, IconButton, Icon } from 'react-native-paper';
 import RecipeModal from '../components/RecipeModal';
 import EmptyState from '../components/EmptyState';
 import { recipesService } from '../services/api';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 const STATUS_FILTERS = ['Todas', 'Pendiente', 'Atendida'];
 
@@ -68,7 +68,10 @@ export default function RecipesScreen() {
   const handleDispense = async (recipe) => {
     try {
       await recipesService.dispense(recipe.id);
-      Alert.alert('Receta Despachada', `La receta médica de "${recipe.paciente_nombre}" fue atendida exitosamente.`);
+      Alert.alert(
+        'Receta Despachada',
+        `La receta médica de "${recipe.paciente_nombre}" fue atendida exitosamente.`
+      );
       loadRecipes();
     } catch (err) {
       Alert.alert('Error', err.message || 'No se pudo despachar la receta.');
@@ -95,7 +98,7 @@ export default function RecipesScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header Search & Filter */}
+      {/* Header Search & Status Filter */}
       <View style={styles.searchSection}>
         <Searchbar
           placeholder="Buscar por paciente, médico o diagnóstico..."
@@ -104,9 +107,15 @@ export default function RecipesScreen() {
           style={styles.searchBar}
           inputStyle={styles.searchInput}
           iconColor={COLORS.purple}
+          placeholderTextColor={COLORS.textMuted}
         />
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterScroll}
+          contentContainerStyle={styles.filterContainer}
+        >
           {STATUS_FILTERS.map((st) => {
             const isSelected = selectedStatus === st;
             return (
@@ -114,6 +123,10 @@ export default function RecipesScreen() {
                 key={st}
                 style={[styles.filterChip, isSelected && styles.filterChipActive]}
                 onPress={() => setSelectedStatus(st)}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={`Filtrar recetas por estado ${st}`}
+                accessibilityState={{ selected: isSelected }}
               >
                 <Text style={[styles.filterChipText, isSelected && styles.filterChipTextActive]}>
                   {st}
@@ -137,7 +150,9 @@ export default function RecipesScreen() {
             setModalVisible(true);
           }}
           buttonColor={COLORS.purple}
+          textColor={COLORS.surface}
           style={styles.newBtn}
+          contentStyle={styles.btnContent}
           labelStyle={styles.btnLabel}
         >
           Nueva Receta
@@ -151,93 +166,105 @@ export default function RecipesScreen() {
         renderItem={({ item }) => {
           const isPending = item.estado === 'Pendiente';
           return (
-            <Card style={styles.card}>
-              <Card.Content style={styles.cardContent}>
-                <View style={styles.topRow}>
-                  <View style={styles.patientInfo}>
-                    <Text style={styles.patientName}>{item.paciente_nombre}</Text>
-                    {item.paciente_documento ? (
-                      <Text style={styles.patientDoc}>DNI: {item.paciente_documento}</Text>
-                    ) : null}
-                  </View>
+            <View style={styles.card}>
+              <View style={styles.topRow}>
+                <View style={styles.patientInfo}>
+                  <Text style={styles.patientName}>{item.paciente_nombre}</Text>
+                  {item.paciente_documento ? (
+                    <Text style={styles.patientDoc}>DNI: {item.paciente_documento}</Text>
+                  ) : null}
+                </View>
 
-                  <View
+                <View
+                  style={[
+                    styles.statusBadge,
+                    {
+                      backgroundColor: isPending ? COLORS.warningLight : COLORS.successLight,
+                      borderColor: isPending ? COLORS.warning : COLORS.success,
+                    },
+                  ]}
+                >
+                  <Text
                     style={[
-                      styles.statusBadge,
-                      { backgroundColor: isPending ? COLORS.warningLight : COLORS.successLight },
+                      styles.statusText,
+                      { color: isPending ? COLORS.warning : COLORS.success },
                     ]}
                   >
-                    <Text
-                      style={[
-                        styles.statusText,
-                        { color: isPending ? COLORS.warning : COLORS.success },
-                      ]}
+                    {item.estado}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.doctorRow}>
+                <Icon source="doctor" size={18} color={COLORS.purple} />
+                <Text style={styles.doctorName}>
+                  {item.medico} {item.colegiatura_medico ? `(${item.colegiatura_medico})` : ''}
+                </Text>
+              </View>
+
+              {item.diagnostico ? (
+                <View style={styles.diagnosisBox}>
+                  <Text style={styles.diagLabel}>Diagnóstico</Text>
+                  <Text style={styles.diagText}>{item.diagnostico}</Text>
+                </View>
+              ) : null}
+
+              <View style={styles.detailsBox}>
+                <Text style={styles.detailsLabel}>Prescripción farmacéutica</Text>
+                <Text style={styles.detailsText}>{item.detalles}</Text>
+              </View>
+
+              <View style={styles.footerRow}>
+                <Text style={styles.dateText}>
+                  Emitida: {new Date(item.fecha_emision).toLocaleDateString('es-PE')}
+                </Text>
+
+                <View style={styles.actionIcons}>
+                  {isPending && (
+                    <TouchableOpacity
+                      style={styles.dispenseBtn}
+                      onPress={() => handleDispense(item)}
+                      activeOpacity={0.8}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Despachar receta de ${item.paciente_nombre}`}
                     >
-                      {item.estado}
-                    </Text>
-                  </View>
+                      <Icon source="check-circle" size={18} color={COLORS.surface} />
+                      <Text style={styles.dispenseText}>Despachar</Text>
+                    </TouchableOpacity>
+                  )}
+
+                  <IconButton
+                    icon="pencil-outline"
+                    size={20}
+                    iconColor={COLORS.secondary}
+                    onPress={() => {
+                      setEditingRecipe(item);
+                      setModalVisible(true);
+                    }}
+                    style={styles.iconBtn}
+                    accessibilityLabel={`Editar receta de ${item.paciente_nombre}`}
+                  />
+
+                  <IconButton
+                    icon="trash-can-outline"
+                    size={20}
+                    iconColor={COLORS.error}
+                    onPress={() => handleDelete(item)}
+                    style={styles.iconBtn}
+                    accessibilityLabel={`Eliminar receta de ${item.paciente_nombre}`}
+                  />
                 </View>
-
-                <View style={styles.doctorRow}>
-                  <Avatar.Icon size={24} icon="doctor" style={styles.docIcon} color={COLORS.purple} />
-                  <Text style={styles.doctorName}>
-                    {item.medico} {item.colegiatura_medico ? `(${item.colegiatura_medico})` : ''}
-                  </Text>
-                </View>
-
-                {item.diagnostico ? (
-                  <View style={styles.diagnosisBox}>
-                    <Text style={styles.diagLabel}>Diagnóstico:</Text>
-                    <Text style={styles.diagText}>{item.diagnostico}</Text>
-                  </View>
-                ) : null}
-
-                <View style={styles.detailsBox}>
-                  <Text style={styles.detailsLabel}>Prescripción Farmacéutica:</Text>
-                  <Text style={styles.detailsText}>{item.detalles}</Text>
-                </View>
-
-                <View style={styles.footerRow}>
-                  <Text style={styles.dateText}>
-                    Emitida: {new Date(item.fecha_emision).toLocaleDateString('es-PE')}
-                  </Text>
-
-                  <View style={styles.actionIcons}>
-                    {isPending && (
-                      <TouchableOpacity
-                        style={styles.dispenseBtn}
-                        onPress={() => handleDispense(item)}
-                      >
-                        <IconButton icon="check-circle" size={16} iconColor="#FFFFFF" style={styles.zeroMargin} />
-                        <Text style={styles.dispenseText}>Despachar</Text>
-                      </TouchableOpacity>
-                    )}
-
-                    <IconButton
-                      icon="pencil-outline"
-                      size={20}
-                      iconColor={COLORS.secondary}
-                      onPress={() => {
-                        setEditingRecipe(item);
-                        setModalVisible(true);
-                      }}
-                      style={styles.zeroMargin}
-                    />
-
-                    <IconButton
-                      icon="trash-can-outline"
-                      size={20}
-                      iconColor={COLORS.error}
-                      onPress={() => handleDelete(item)}
-                      style={styles.zeroMargin}
-                    />
-                  </View>
-                </View>
-              </Card.Content>
-            </Card>
+              </View>
+            </View>
           );
         }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.purple]} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.purple]}
+          />
+        }
         ListEmptyComponent={
           !loading && (
             <EmptyState
@@ -269,80 +296,98 @@ export default function RecipesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
   },
   searchSection: {
-    backgroundColor: '#FFFFFF',
-    paddingTop: 14,
-    paddingBottom: 10,
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.surface,
+    paddingTop: SPACING.md,
+    paddingBottom: 12,
+    paddingHorizontal: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   searchBar: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 14,
+    backgroundColor: COLORS.lightGray,
+    borderRadius: BORDER_RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     elevation: 0,
+    minHeight: 48,
   },
   searchInput: {
-    fontSize: 13,
+    fontSize: 14,
+    color: COLORS.dark,
   },
   filterScroll: {
-    marginTop: 10,
+    marginTop: 12,
+  },
+  filterContainer: {
+    alignItems: 'center',
   },
   filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: '#F1F5F9',
-    marginRight: 8,
+    minHeight: 44,
+    paddingHorizontal: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    marginRight: SPACING.sm,
   },
   filterChipActive: {
     backgroundColor: COLORS.purple,
+    borderColor: COLORS.purple,
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    color: COLORS.surface,
   },
   actionBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 12,
+    gap: SPACING.sm,
   },
   resultCount: {
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
+    flexShrink: 1,
   },
   newBtn: {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 4,
   },
   btnLabel: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '700',
   },
   card: {
     marginVertical: 6,
-    marginHorizontal: 14,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    elevation: 2,
+    marginHorizontal: SPACING.md,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
-  },
-  cardContent: {
-    padding: 14,
+    borderColor: COLORS.cardBorder,
   },
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    gap: SPACING.sm,
   },
   patientInfo: {
     flex: 1,
@@ -353,106 +398,113 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   patientDoc: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   statusBadge: {
     paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 8,
+    paddingVertical: 4,
+    borderRadius: BORDER_RADIUS.full,
+    borderWidth: 1,
   },
   statusText: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontSize: 12,
+    fontWeight: '700',
   },
   doctorRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 8,
-  },
-  docIcon: {
-    backgroundColor: 'transparent',
-    marginRight: 4,
+    gap: 6,
+    marginTop: 10,
   },
   doctorName: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     color: COLORS.textSecondary,
+    flex: 1,
   },
   diagnosisBox: {
-    backgroundColor: '#F8FAFC',
-    padding: 8,
-    borderRadius: 8,
-    marginTop: 8,
+    backgroundColor: COLORS.lightGray,
+    padding: 10,
+    borderRadius: BORDER_RADIUS.sm,
+    marginTop: 10,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
   },
   diagLabel: {
-    fontSize: 10,
-    fontWeight: '800',
+    fontSize: 11,
+    fontWeight: '700',
     color: COLORS.textSecondary,
-    textTransform: 'uppercase',
   },
   diagText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: COLORS.text,
+    color: COLORS.dark,
     marginTop: 2,
   },
   detailsBox: {
-    backgroundColor: '#FAF5FF',
-    padding: 10,
-    borderRadius: 10,
+    backgroundColor: COLORS.purpleLight,
+    padding: 12,
+    borderRadius: BORDER_RADIUS.sm,
     marginTop: 8,
-    borderLeftWidth: 3,
-    borderLeftColor: COLORS.purple,
+    borderWidth: 1,
+    borderColor: COLORS.purple,
   },
   detailsLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: COLORS.purple,
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.dark,
   },
   detailsText: {
-    fontSize: 12,
-    color: COLORS.text,
+    fontSize: 13,
+    color: COLORS.dark,
     marginTop: 4,
-    lineHeight: 18,
+    lineHeight: 20,
   },
   footerRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
-    paddingTop: 8,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: COLORS.lightGray,
+    gap: SPACING.sm,
   },
   dateText: {
-    fontSize: 11,
+    fontSize: 12,
     color: COLORS.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   actionIcons: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 2,
   },
   dispenseBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
     backgroundColor: COLORS.success,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    marginRight: 6,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: BORDER_RADIUS.sm,
+    marginRight: 4,
   },
   dispenseText: {
-    color: '#FFFFFF',
-    fontSize: 11,
+    color: COLORS.surface,
+    fontSize: 13,
     fontWeight: '700',
-    marginLeft: 2,
   },
-  zeroMargin: {
+  iconBtn: {
     margin: 0,
+    width: 44,
+    height: 44,
   },
   listContent: {
-    paddingBottom: 30,
+    paddingBottom: 32,
   },
 });

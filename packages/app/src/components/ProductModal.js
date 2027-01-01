@@ -10,7 +10,7 @@ import {
   Platform,
 } from 'react-native';
 import { TextInput, Button, IconButton, Checkbox } from 'react-native-paper';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 const CATEGORIES = [
   'Analgésicos',
@@ -124,7 +124,7 @@ export default function ProductModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="fade" transparent>
       <KeyboardAvoidingView
         style={styles.overlay}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -135,11 +135,18 @@ export default function ProductModal({
             <Text style={styles.title}>
               {initialData ? 'Editar Medicamento' : 'Nuevo Medicamento'}
             </Text>
-            <IconButton icon="close" size={24} onPress={onClose} />
+            <IconButton
+              icon="close"
+              size={22}
+              iconColor={COLORS.textSecondary}
+              onPress={onClose}
+              style={styles.closeBtn}
+              accessibilityLabel="Cerrar formulario de medicamento"
+            />
           </View>
 
           {error ? (
-            <View style={styles.errorBanner}>
+            <View style={styles.errorBanner} accessibilityRole="alert">
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -150,6 +157,9 @@ export default function ProductModal({
               value={formData.nombre}
               onChangeText={(val) => handleChange('nombre', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="Ej. Paracetamol 500mg"
             />
@@ -159,6 +169,9 @@ export default function ProductModal({
               value={formData.descripcion}
               onChangeText={(val) => handleChange('descripcion', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.dark}
               multiline
               numberOfLines={2}
               style={styles.input}
@@ -169,6 +182,9 @@ export default function ProductModal({
               value={formData.imagen_url}
               onChangeText={(val) => handleChange('imagen_url', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="https://..."
               autoCapitalize="none"
@@ -181,6 +197,9 @@ export default function ProductModal({
                 onChangeText={(val) => handleChange('precio', val)}
                 keyboardType="numeric"
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="0.00"
               />
@@ -190,6 +209,9 @@ export default function ProductModal({
                 onChangeText={(val) => handleChange('costo', val)}
                 keyboardType="numeric"
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="0.00"
               />
@@ -202,6 +224,9 @@ export default function ProductModal({
                 onChangeText={(val) => handleChange('stock', val)}
                 keyboardType="numeric"
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="0"
               />
@@ -211,32 +236,47 @@ export default function ProductModal({
                 onChangeText={(val) => handleChange('stock_minimo', val)}
                 keyboardType="numeric"
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="10"
               />
             </View>
 
             <Text style={styles.sectionLabel}>Categoría Farmacéutica</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categoryScroll}>
-              {CATEGORIES.map((cat) => (
-                <TouchableOpacity
-                  key={cat}
-                  style={[
-                    styles.categoryChip,
-                    formData.categoria === cat && styles.categoryChipSelected,
-                  ]}
-                  onPress={() => handleChange('categoria', cat)}
-                >
-                  <Text
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.categoryScroll}
+              contentContainerStyle={styles.categoryScrollContent}
+            >
+              {CATEGORIES.map((cat) => {
+                const isSelected = formData.categoria === cat;
+                return (
+                  <TouchableOpacity
+                    key={cat}
                     style={[
-                      styles.categoryChipText,
-                      formData.categoria === cat && styles.categoryChipTextSelected,
+                      styles.categoryChip,
+                      isSelected && styles.categoryChipSelected,
                     ]}
+                    onPress={() => handleChange('categoria', cat)}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Categoría ${cat}`}
+                    accessibilityState={{ selected: isSelected }}
                   >
-                    {cat}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    <Text
+                      style={[
+                        styles.categoryChipText,
+                        isSelected && styles.categoryChipTextSelected,
+                      ]}
+                    >
+                      {cat}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </ScrollView>
 
             <View style={styles.row}>
@@ -245,6 +285,9 @@ export default function ProductModal({
                 value={formData.codigo_barra}
                 onChangeText={(val) => handleChange('codigo_barra', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="7750..."
               />
@@ -253,6 +296,9 @@ export default function ProductModal({
                 value={formData.lote}
                 onChangeText={(val) => handleChange('lote', val)}
                 mode="outlined"
+                outlineColor={COLORS.cardBorder}
+                activeOutlineColor={COLORS.primary}
+                textColor={COLORS.dark}
                 style={[styles.input, styles.halfInput]}
                 placeholder="L-2025"
               />
@@ -263,31 +309,49 @@ export default function ProductModal({
               value={formData.fecha_vencimiento}
               onChangeText={(val) => handleChange('fecha_vencimiento', val)}
               mode="outlined"
+              outlineColor={COLORS.cardBorder}
+              activeOutlineColor={COLORS.primary}
+              textColor={COLORS.dark}
               style={styles.input}
               placeholder="2027-12-31"
             />
 
-            <View style={styles.checkboxRow}>
+            <TouchableOpacity
+              style={styles.checkboxRow}
+              onPress={() => handleChange('requiere_receta', !formData.requiere_receta)}
+              activeOpacity={0.7}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: formData.requiere_receta }}
+            >
               <Checkbox
                 status={formData.requiere_receta ? 'checked' : 'unchecked'}
                 onPress={() => handleChange('requiere_receta', !formData.requiere_receta)}
                 color={COLORS.primary}
               />
               <Text style={styles.checkboxLabel}>Requiere Receta Médica Obligatoria</Text>
-            </View>
+            </TouchableOpacity>
           </ScrollView>
 
           {/* Footer Actions */}
           <View style={styles.footer}>
-            <Button mode="outlined" onPress={onClose} style={styles.cancelBtn}>
+            <Button
+              mode="outlined"
+              onPress={onClose}
+              textColor={COLORS.textSecondary}
+              style={styles.cancelBtn}
+              contentStyle={styles.btnContent}
+            >
               Cancelar
             </Button>
             <Button
               mode="contained"
               onPress={handleSave}
               loading={loading}
+              disabled={loading}
               buttonColor={COLORS.primary}
+              textColor={COLORS.surface}
               style={styles.saveBtn}
+              contentStyle={styles.btnContent}
             >
               {initialData ? 'Actualizar' : 'Guardar'}
             </Button>
@@ -301,40 +365,49 @@ export default function ProductModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(15, 23, 42, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 16,
+    padding: SPACING.md,
   },
   modalCard: {
     width: '100%',
-    maxWidth: 540,
+    maxWidth: 560,
     maxHeight: '90%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     overflow: 'hidden',
-    elevation: 8,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingLeft: 20,
+    paddingRight: 8,
+    paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   title: {
     fontSize: 18,
     fontWeight: '800',
     color: COLORS.text,
   },
+  closeBtn: {
+    margin: 0,
+    width: 44,
+    height: 44,
+  },
   errorBanner: {
     backgroundColor: COLORS.errorLight,
-    padding: 10,
+    borderWidth: 1,
+    borderColor: COLORS.error,
+    padding: 12,
     marginHorizontal: 20,
-    marginTop: 10,
-    borderRadius: 8,
+    marginTop: 12,
+    borderRadius: BORDER_RADIUS.sm,
   },
   errorText: {
     color: COLORS.error,
@@ -343,18 +416,19 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   input: {
     marginBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: COLORS.surface,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    gap: 12,
   },
   halfInput: {
-    width: '48%',
+    flex: 1,
   },
   sectionLabel: {
     fontSize: 13,
@@ -364,50 +438,73 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   categoryScroll: {
-    flexDirection: 'row',
     marginBottom: 14,
   },
+  categoryScrollContent: {
+    alignItems: 'center',
+  },
   categoryChip: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
-    marginRight: 8,
+    minHeight: 40,
+    justifyContent: 'center',
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    paddingHorizontal: 14,
+    borderRadius: BORDER_RADIUS.full,
+    marginRight: SPACING.sm,
   },
   categoryChipSelected: {
     backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
   },
   categoryChipText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.text,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
   },
   categoryChipTextSelected: {
-    color: '#FFFFFF',
+    color: COLORS.surface,
   },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 10,
+    minHeight: 44,
+    marginTop: 4,
+    marginBottom: 8,
+    paddingVertical: 4,
+    borderRadius: BORDER_RADIUS.sm,
+    backgroundColor: COLORS.lightGray,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
   },
   checkboxLabel: {
     fontSize: 14,
-    color: COLORS.text,
-    marginLeft: 6,
+    fontWeight: '600',
+    color: COLORS.dark,
+    marginLeft: 4,
+    flex: 1,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
+    gap: 10,
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: '#EEF2F6',
+    borderTopColor: COLORS.cardBorder,
+    backgroundColor: COLORS.surface,
   },
   cancelBtn: {
-    marginRight: 10,
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    borderColor: COLORS.cardBorder,
   },
   saveBtn: {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 8,
   },
 });

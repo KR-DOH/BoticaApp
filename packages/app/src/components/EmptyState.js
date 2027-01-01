@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Avatar, Button } from 'react-native-paper';
-import { COLORS } from '../constants';
+import { COLORS, SPACING, BORDER_RADIUS, TYPOGRAPHY } from '../constants';
 
 export default function EmptyState({
   icon = 'package-variant',
@@ -14,7 +14,7 @@ export default function EmptyState({
     <View style={styles.container}>
       <View style={styles.iconCircle}>
         <Avatar.Icon
-          size={64}
+          size={48}
           icon={icon}
           style={styles.avatar}
           color={COLORS.primary}
@@ -27,8 +27,10 @@ export default function EmptyState({
           mode="contained"
           onPress={onButtonPress}
           buttonColor={COLORS.primary}
+          textColor={COLORS.surface}
           style={styles.button}
           contentStyle={styles.btnContent}
+          labelStyle={styles.btnLabel}
         >
           {buttonText}
         </Button>
@@ -41,40 +43,51 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    marginVertical: 20,
+    paddingVertical: SPACING.xl,
+    paddingHorizontal: SPACING.lg,
+    marginVertical: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderRadius: BORDER_RADIUS.lg,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
   },
   iconCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 72,
+    height: 72,
+    borderRadius: BORDER_RADIUS.full,
     backgroundColor: COLORS.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: SPACING.md,
   },
   avatar: {
     backgroundColor: 'transparent',
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: TYPOGRAPHY.fontSize.lg,
+    fontWeight: TYPOGRAPHY.fontWeight.bold,
     color: COLORS.text,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: SPACING.sm,
   },
   description: {
-    fontSize: 14,
+    fontSize: TYPOGRAPHY.fontSize.sm,
     color: COLORS.textSecondary,
     textAlign: 'center',
-    lineHeight: 20,
-    maxWidth: 320,
-    marginBottom: 20,
+    lineHeight: 21,
+    maxWidth: 360,
   },
   button: {
-    borderRadius: 12,
+    borderRadius: BORDER_RADIUS.md,
+    marginTop: SPACING.lg,
+    elevation: 0,
   },
   btnContent: {
-    paddingHorizontal: 16,
+    minHeight: 44,
+    paddingHorizontal: SPACING.md,
+  },
+  btnLabel: {
+    fontWeight: TYPOGRAPHY.fontWeight.semibold,
+    letterSpacing: 0,
   },
 });

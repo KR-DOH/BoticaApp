@@ -9,15 +9,15 @@ import {
   RefreshControl,
   Alert,
 } from 'react-native';
-import { Searchbar, Button, FAB, Dialog, Portal } from 'react-native-paper';
-import { useDispatch, useSelector } from 'react-redux';
+import { Searchbar, Button, Dialog, Portal } from 'react-native-paper';
+import { useDispatch } from 'react-redux';
 import { addItem } from '../store/slices/cartSlice';
 import ProductCard from '../components/ProductCard';
 import ProductModal from '../components/ProductModal';
 import EmptyState from '../components/EmptyState';
 import PaginationBar from '../components/PaginationBar';
 import { productsService, suppliersService } from '../services/api';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 const PAGE_SIZE = 12;
 
@@ -124,7 +124,7 @@ export default function ProductsScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* Search Header */}
+      {/* Search & Filters Header */}
       <View style={styles.searchSection}>
         <Searchbar
           placeholder="Buscar por nombre, código o fórmula..."
@@ -136,6 +136,7 @@ export default function ProductsScreen({ navigation }) {
           style={styles.searchBar}
           inputStyle={styles.searchInput}
           iconColor={COLORS.primary}
+          placeholderTextColor={COLORS.textMuted}
         />
 
         {/* Categories Carousel */}
@@ -146,14 +147,17 @@ export default function ProductsScreen({ navigation }) {
           contentContainerStyle={styles.categoryContainer}
         >
           <TouchableOpacity
-            style={[styles.categoryChip, lowStockOnly && styles.categoryChipActive]}
+            style={[styles.categoryChip, lowStockOnly && styles.lowStockChipActive]}
             onPress={() => {
               setLowStockOnly((prev) => !prev);
               setPage(1);
             }}
-            activeOpacity={0.7}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+            accessibilityLabel="Filtrar productos con bajo stock"
+            accessibilityState={{ selected: lowStockOnly }}
           >
-            <Text style={[styles.categoryText, lowStockOnly && styles.categoryTextActive]}>
+            <Text style={[styles.categoryText, lowStockOnly && styles.lowStockTextActive]}>
               Bajo stock
             </Text>
           </TouchableOpacity>
@@ -167,7 +171,10 @@ export default function ProductsScreen({ navigation }) {
                   setSelectedCategory(cat);
                   setPage(1);
                 }}
-                activeOpacity={0.7}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={`Categoría ${cat}`}
+                accessibilityState={{ selected: isSelected }}
               >
                 <Text style={[styles.categoryText, isSelected && styles.categoryTextActive]}>
                   {cat}
@@ -191,7 +198,9 @@ export default function ProductsScreen({ navigation }) {
             setModalVisible(true);
           }}
           buttonColor={COLORS.primary}
+          textColor={COLORS.surface}
           style={styles.newProductBtn}
+          contentStyle={styles.btnContent}
           labelStyle={styles.btnLabel}
         >
           Nuevo Producto
@@ -238,13 +247,15 @@ export default function ProductsScreen({ navigation }) {
           )
         }
         ListFooterComponent={
-          <PaginationBar
-            page={page}
-            totalPages={totalPages}
-            totalItems={total}
-            itemLabel="medicamentos"
-            onPageChange={setPage}
-          />
+          <View style={styles.paginationWrapper}>
+            <PaginationBar
+              page={page}
+              totalPages={totalPages}
+              totalItems={total}
+              itemLabel="medicamentos"
+              onPageChange={setPage}
+            />
+          </View>
         }
         contentContainerStyle={styles.listContent}
       />
@@ -271,9 +282,19 @@ export default function ProductsScreen({ navigation }) {
               ¿Está seguro de desactivar del catálogo el producto "{productToDelete?.nombre}"?
             </Text>
           </Dialog.Content>
-          <Dialog.Actions>
-            <Button onPress={() => setDeleteDialogVisible(false)}>Cancelar</Button>
-            <Button textColor={COLORS.error} onPress={confirmDeleteProduct}>
+          <Dialog.Actions style={styles.dialogActions}>
+            <Button
+              textColor={COLORS.textSecondary}
+              contentStyle={styles.btnContent}
+              onPress={() => setDeleteDialogVisible(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              textColor={COLORS.error}
+              contentStyle={styles.btnContent}
+              onPress={confirmDeleteProduct}
+            >
               Eliminar
             </Button>
           </Dialog.Actions>
@@ -286,74 +307,104 @@ export default function ProductsScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
   },
   searchSection: {
-    backgroundColor: '#FFFFFF',
-    paddingTop: 14,
-    paddingBottom: 10,
-    paddingHorizontal: 16,
+    backgroundColor: COLORS.surface,
+    paddingTop: SPACING.md,
+    paddingBottom: 12,
+    paddingHorizontal: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   searchBar: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 14,
+    backgroundColor: COLORS.lightGray,
+    borderRadius: BORDER_RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     elevation: 0,
+    minHeight: 48,
   },
   searchInput: {
     fontSize: 14,
+    color: COLORS.dark,
   },
   categoryList: {
     marginTop: 12,
   },
   categoryContainer: {
-    paddingRight: 16,
+    paddingRight: SPACING.md,
+    alignItems: 'center',
   },
   categoryChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 20,
-    backgroundColor: '#F1F5F9',
-    marginRight: 8,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: BORDER_RADIUS.full,
+    backgroundColor: COLORS.lightGray,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    marginRight: SPACING.sm,
   },
   categoryChipActive: {
     backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  lowStockChipActive: {
+    backgroundColor: COLORS.warningLight,
+    borderColor: COLORS.warning,
   },
   categoryText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
   },
   categoryTextActive: {
-    color: '#FFFFFF',
+    color: COLORS.surface,
+  },
+  lowStockTextActive: {
+    color: COLORS.warning,
   },
   actionBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 12,
+    gap: SPACING.sm,
   },
   resultCount: {
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
+    flexShrink: 1,
   },
   newProductBtn: {
-    borderRadius: 10,
-    elevation: 2,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 4,
   },
   btnLabel: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '700',
   },
   listContent: {
-    paddingBottom: 30,
+    paddingBottom: 32,
+  },
+  paginationWrapper: {
+    paddingHorizontal: 12,
   },
   dialog: {
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    borderRadius: BORDER_RADIUS.lg,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
+    elevation: 0,
   },
   dialogTitle: {
     fontSize: 18,
@@ -362,6 +413,11 @@ const styles = StyleSheet.create({
   },
   dialogText: {
     fontSize: 14,
+    lineHeight: 20,
     color: COLORS.textSecondary,
+  },
+  dialogActions: {
+    paddingHorizontal: SPACING.md,
+    paddingBottom: 12,
   },
 });

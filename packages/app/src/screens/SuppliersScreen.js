@@ -7,12 +7,13 @@ import {
   RefreshControl,
   Alert,
   Linking,
+  TouchableOpacity,
 } from 'react-native';
-import { Searchbar, Button, Card, Avatar, IconButton } from 'react-native-paper';
+import { Searchbar, Button, Avatar, IconButton, Icon } from 'react-native-paper';
 import SupplierModal from '../components/SupplierModal';
 import EmptyState from '../components/EmptyState';
 import { suppliersService } from '../services/api';
-import { COLORS } from '../constants';
+import { COLORS, BORDER_RADIUS, SPACING } from '../constants';
 
 export default function SuppliersScreen() {
   const [suppliers, setSuppliers] = useState([]);
@@ -89,6 +90,7 @@ export default function SuppliersScreen() {
           style={styles.searchBar}
           inputStyle={styles.searchInput}
           iconColor={COLORS.secondary}
+          placeholderTextColor={COLORS.textMuted}
         />
       </View>
 
@@ -105,7 +107,9 @@ export default function SuppliersScreen() {
             setModalVisible(true);
           }}
           buttonColor={COLORS.secondary}
+          textColor={COLORS.surface}
           style={styles.newBtn}
+          contentStyle={styles.btnContent}
           labelStyle={styles.btnLabel}
         >
           Nuevo Proveedor
@@ -117,89 +121,100 @@ export default function SuppliersScreen() {
         data={suppliers}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <Card style={styles.card}>
-            <Card.Content style={styles.cardContent}>
-              <View style={styles.topRow}>
-                <Avatar.Icon
-                  size={46}
-                  icon="truck-delivery"
-                  style={styles.avatar}
-                  color={COLORS.secondary}
-                />
-                <View style={styles.supplierInfo}>
-                  <Text style={styles.supplierName}>{item.nombre}</Text>
-                  <Text style={styles.supplierRuc}>RUC: {item.ruc}</Text>
-                </View>
-                <View style={styles.actionButtons}>
-                  <IconButton
-                    icon="pencil-outline"
-                    size={20}
-                    iconColor={COLORS.secondary}
-                    onPress={() => {
-                      setEditingSupplier(item);
-                      setModalVisible(true);
-                    }}
-                    style={styles.zeroMargin}
-                  />
-                  <IconButton
-                    icon="trash-can-outline"
-                    size={20}
-                    iconColor={COLORS.error}
-                    onPress={() => handleDeleteSupplier(item)}
-                    style={styles.zeroMargin}
-                  />
-                </View>
+          <View style={styles.card}>
+            <View style={styles.topRow}>
+              <Avatar.Icon
+                size={44}
+                icon="truck-delivery"
+                style={styles.avatar}
+                color={COLORS.secondary}
+              />
+              <View style={styles.supplierInfo}>
+                <Text style={styles.supplierName} numberOfLines={2}>
+                  {item.nombre}
+                </Text>
+                <Text style={styles.supplierRuc}>RUC: {item.ruc}</Text>
               </View>
+              <View style={styles.actionButtons}>
+                <IconButton
+                  icon="pencil-outline"
+                  size={20}
+                  iconColor={COLORS.secondary}
+                  onPress={() => {
+                    setEditingSupplier(item);
+                    setModalVisible(true);
+                  }}
+                  style={styles.iconBtn}
+                  accessibilityLabel={`Editar proveedor ${item.nombre}`}
+                />
+                <IconButton
+                  icon="trash-can-outline"
+                  size={20}
+                  iconColor={COLORS.error}
+                  onPress={() => handleDeleteSupplier(item)}
+                  style={styles.iconBtn}
+                  accessibilityLabel={`Eliminar proveedor ${item.nombre}`}
+                />
+              </View>
+            </View>
 
+            <View style={styles.detailsSection}>
               {item.contacto ? (
                 <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Contacto:</Text>
+                  <Text style={styles.metaLabel}>Contacto</Text>
                   <Text style={styles.metaVal}>{item.contacto}</Text>
                 </View>
               ) : null}
 
               {item.telefono ? (
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Teléfono:</Text>
-                  <Text
-                    style={[styles.metaVal, styles.linkText]}
-                    onPress={() => Linking.openURL(`tel:${item.telefono}`)}
-                  >
-                    {item.telefono}
-                  </Text>
-                </View>
+                <TouchableOpacity
+                  style={styles.metaRow}
+                  onPress={() => Linking.openURL(`tel:${item.telefono}`)}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Llamar a ${item.telefono}`}
+                >
+                  <Text style={styles.metaLabel}>Teléfono</Text>
+                  <Text style={[styles.metaVal, styles.linkText]}>{item.telefono}</Text>
+                </TouchableOpacity>
               ) : null}
 
               {item.email ? (
-                <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Email:</Text>
-                  <Text
-                    style={[styles.metaVal, styles.linkText]}
-                    onPress={() => Linking.openURL(`mailto:${item.email}`)}
-                  >
-                    {item.email}
-                  </Text>
-                </View>
+                <TouchableOpacity
+                  style={styles.metaRow}
+                  onPress={() => Linking.openURL(`mailto:${item.email}`)}
+                  accessibilityRole="link"
+                  accessibilityLabel={`Enviar correo a ${item.email}`}
+                >
+                  <Text style={styles.metaLabel}>Correo</Text>
+                  <Text style={[styles.metaVal, styles.linkText]}>{item.email}</Text>
+                </TouchableOpacity>
               ) : null}
 
               {item.direccion ? (
                 <View style={styles.metaRow}>
-                  <Text style={styles.metaLabel}>Dirección:</Text>
+                  <Text style={styles.metaLabel}>Dirección</Text>
                   <Text style={styles.metaVal}>{item.direccion}</Text>
                 </View>
               ) : null}
+            </View>
 
-              {item.productos && item.productos.length > 0 && (
-                <View style={styles.productsBadge}>
-                  <Text style={styles.productsBadgeText}>
-                    📦 {item.productos.length} producto(s) suministrado(s)
-                  </Text>
-                </View>
-              )}
-            </Card.Content>
-          </Card>
+            {item.productos && item.productos.length > 0 && (
+              <View style={styles.productsBadge}>
+                <Icon source="package-variant-closed" size={16} color={COLORS.primary} />
+                <Text style={styles.productsBadgeText}>
+                  {item.productos.length} producto(s) suministrado(s)
+                </Text>
+              </View>
+            )}
+          </View>
         )}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[COLORS.secondary]} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[COLORS.secondary]}
+          />
+        }
         ListEmptyComponent={
           !loading && (
             <EmptyState
@@ -231,52 +246,61 @@ export default function SuppliersScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: COLORS.background,
   },
   searchSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 14,
+    backgroundColor: COLORS.surface,
+    padding: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: '#EEF2F6',
+    borderBottomColor: COLORS.cardBorder,
   },
   searchBar: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 14,
+    backgroundColor: COLORS.lightGray,
+    borderRadius: BORDER_RADIUS.md,
+    borderWidth: 1,
+    borderColor: COLORS.cardBorder,
     elevation: 0,
+    minHeight: 48,
   },
   searchInput: {
-    fontSize: 13,
+    fontSize: 14,
+    color: COLORS.dark,
   },
   actionBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: SPACING.md,
     paddingVertical: 12,
+    gap: SPACING.sm,
   },
   resultCount: {
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
+    flexShrink: 1,
   },
   newBtn: {
-    borderRadius: 10,
+    borderRadius: BORDER_RADIUS.md,
+    elevation: 0,
+  },
+  btnContent: {
+    minHeight: 44,
+    paddingHorizontal: 4,
   },
   btnLabel: {
-    fontSize: 12,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '700',
   },
   card: {
     marginVertical: 6,
-    marginHorizontal: 14,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    elevation: 2,
+    marginHorizontal: SPACING.md,
+    padding: SPACING.md,
+    borderRadius: BORDER_RADIUS.md,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
-    borderColor: '#EEF2F6',
-  },
-  cardContent: {
-    padding: 14,
+    borderColor: COLORS.cardBorder,
   },
   topRow: {
     flexDirection: 'row',
@@ -285,11 +309,12 @@ const styles = StyleSheet.create({
   },
   avatar: {
     backgroundColor: COLORS.secondaryLight,
-    borderRadius: 12,
+    borderRadius: BORDER_RADIUS.md,
   },
   supplierInfo: {
     flex: 1,
-    marginLeft: 10,
+    marginLeft: 12,
+    paddingRight: SPACING.xs,
   },
   supplierName: {
     fontSize: 15,
@@ -300,44 +325,56 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   actionButtons: {
     flexDirection: 'row',
+    alignItems: 'center',
+  },
+  iconBtn: {
+    margin: 0,
+    width: 44,
+    height: 44,
+  },
+  detailsSection: {
+    gap: 4,
   },
   metaRow: {
     flexDirection: 'row',
-    paddingVertical: 2,
+    alignItems: 'flex-start',
+    paddingVertical: 3,
   },
   metaLabel: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
-    width: 80,
+    width: 84,
   },
   metaVal: {
-    fontSize: 12,
-    color: COLORS.text,
+    fontSize: 13,
+    color: COLORS.dark,
     flex: 1,
+    lineHeight: 18,
   },
   linkText: {
     color: COLORS.secondary,
     fontWeight: '600',
   },
   productsBadge: {
-    marginTop: 10,
-    paddingTop: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: COLORS.lightGray,
   },
   productsBadgeText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     color: COLORS.primary,
   },
-  zeroMargin: {
-    margin: 0,
-  },
   listContent: {
-    paddingBottom: 30,
+    paddingBottom: 32,
   },
 });
